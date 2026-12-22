@@ -76,6 +76,14 @@ Future<void> _openDetail(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapDelete(WidgetTester tester) async {
+  final button = find.widgetWithText(MButton, 'Delete');
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('detail menampilkan preview, URL, dan salin link', (
     tester,
@@ -114,8 +122,7 @@ void main() {
     await _pumpApp(tester, actions);
     await _openDetail(tester);
 
-    await tester.tap(find.widgetWithText(MButton, 'Delete'));
-    await tester.pumpAndSettle();
+    await _tapDelete(tester);
     expect(find.text('Delete file?'), findsOneWidget);
 
     await tester.tap(find.byKey(mConfirmCancelKey));
@@ -132,8 +139,7 @@ void main() {
     await _pumpApp(tester, actions);
     await _openDetail(tester);
 
-    await tester.tap(find.widgetWithText(MButton, 'Delete'));
-    await tester.pumpAndSettle();
+    await _tapDelete(tester);
     await tester.tap(find.byKey(mConfirmAcceptKey));
     await tester.pumpAndSettle();
 
@@ -147,8 +153,7 @@ void main() {
     await _pumpApp(tester, actions);
     await _openDetail(tester);
 
-    await tester.tap(find.widgetWithText(MButton, 'Delete'));
-    await tester.pumpAndSettle();
+    await _tapDelete(tester);
     expect(find.text('Remove from device?'), findsOneWidget);
 
     await tester.tap(find.byKey(mConfirmAcceptKey));
@@ -170,8 +175,7 @@ void main() {
     await _pumpApp(tester, actions);
     await _openDetail(tester);
 
-    await tester.tap(find.widgetWithText(MButton, 'Delete'));
-    await tester.pumpAndSettle();
+    await _tapDelete(tester);
     await tester.tap(find.byKey(mConfirmAcceptKey));
     await tester.pumpAndSettle();
 

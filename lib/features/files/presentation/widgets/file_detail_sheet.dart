@@ -168,8 +168,12 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: FileDetailBody(
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      child: SingleChildScrollView(
+        child: FileDetailBody(
         file: widget.file,
         copied: _copied,
         busy: _busy,
@@ -185,6 +189,7 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
         onShare: _share,
         onDownload: _download,
         onDelete: _delete,
+        ),
       ),
     );
   }
