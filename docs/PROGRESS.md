@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | 1. Kerangka + CI | Selesai (CI hijau) | Skeleton, l10n, token/tema dasar, CI + release workflow, APK artifact |
 | 2. Design system | Selesai (CI hijau) | Token lengkap, komponen, halaman File (grid + filter) |
-| 3. Upload + riwayat | Sedang dikerjakan | Drift, CatboxClient, validator, EXIF, bottom sheet upload |
-| 4. Detail + hapus | Belum | Preview, salin, bagikan, hapus |
+| 3. Upload + riwayat | Selesai (CI hijau) | Drift, CatboxClient, validator, EXIF, bottom sheet upload |
+| 4. Detail + hapus | Sedang dikerjakan | Preview, salin, bagikan, hapus |
 | 5. Sambutan + SFX | Belum | Onboarding, animasi kucing, konfeti, SfxPlayer |
 | 6. Album + share + akun | Belum | Album, share Android, pengaturan, ekspor/impor JSON |
 
