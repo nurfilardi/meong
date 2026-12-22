@@ -135,13 +135,10 @@ class _RemoteImageState extends State<RemoteImage> {
             ),
           if (!_loaded && !_error)
             Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: palette.accent,
-                ),
+              child: Icon(
+                Icons.image_outlined,
+                size: 30,
+                color: palette.mute.withValues(alpha: 0.5),
               ),
             ),
           if (_error) _Fallback(palette: palette),
