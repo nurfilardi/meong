@@ -7,6 +7,7 @@ import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
+import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 import 'package:meong/design_system/components/cat_box.dart';
