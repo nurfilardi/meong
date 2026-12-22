@@ -27,6 +27,25 @@
   "filesNoMatch": "No files match this filter.",
   "retry": "Try again",
   "sizeUnknown": "—",
+  "onboardingSkip": "Skip",
+  "onboardingTapBox": "Tap the box",
+  "onboardingMeow": "Meow!",
+  "onboardingAskName": "What should we call you?",
+  "onboardingNameHint": "Name",
+  "onboardingHi": "Hi!",
+  "onboardingHiName": "Hi, {name}",
+  "@onboardingHiName": {
+    "description": "Sapaan dengan nama pengguna",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingDragFile": "Drag a file into the box",
+  "onboardingFileName": "photo.jpg",
+  "onboardingNyam": "Nom!",
+  "onboardingReady": "Your link is ready to share",
   "uploadAction": "Upload",
   "uploadTitle": "Upload",
   "uploadPickSource": "Choose a source",

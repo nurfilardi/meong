@@ -1,24 +1,28 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meong/core/config/constants.dart';
 
-/// Penyimpanan aman untuk userhash catbox.
+/// Penyimpanan aman untuk userhash catbox dan preferensi aplikasi.
 class SecureStorage {
   SecureStorage([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
-  Future<String?> readUserhash() {
-    return _storage.read(key: AppConstants.keyUserhash);
-  }
+  Future<String?> readUserhash() => readString(AppConstants.keyUserhash);
 
   Future<void> writeUserhash(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) return clearUserhash();
-    return _storage.write(key: AppConstants.keyUserhash, value: trimmed);
+    return writeString(AppConstants.keyUserhash, trimmed);
   }
 
-  Future<void> clearUserhash() {
-    return _storage.delete(key: AppConstants.keyUserhash);
+  Future<void> clearUserhash() => remove(AppConstants.keyUserhash);
+
+  Future<String?> readString(String key) => _storage.read(key: key);
+
+  Future<void> writeString(String key, String value) {
+    return _storage.write(key: key, value: value);
   }
+
+  Future<void> remove(String key) => _storage.delete(key: key);
 }

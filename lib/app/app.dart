@@ -4,10 +4,13 @@ import 'package:meong/app/di.dart';
 import 'package:meong/app/router.dart';
 import 'package:meong/design_system/theme/dark_theme.dart';
 import 'package:meong/design_system/theme/light_theme.dart';
+import 'package:meong/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 class MeongApp extends ConsumerWidget {
-  const MeongApp({super.key});
+  const MeongApp({super.key, this.showOnboarding = false});
+
+  final bool showOnboarding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +24,7 @@ class MeongApp extends ConsumerWidget {
       themeMode: themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AppRouter(),
+      home: showOnboarding ? const OnboardingPage() : const AppRouter(),
     );
   }
 }

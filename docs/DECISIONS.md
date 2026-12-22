@@ -22,3 +22,7 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Hapus remote butuh userhash; tanpa userhash hanya riwayat lokal yang dihapus | API deletefiles wajib userhash; dialog menjelaskan konsekuensinya. |
 | 2026-12-22 | Jika hapus remote gagal, riwayat lokal tidak dihapus | Mencegah riwayat hilang padahal file masih ada di catbox. |
 | 2026-12-22 | `FilePreview` dan `MConfirmDialog` diekstrak ke design system | Dipakai grid, detail, dan nanti album/pengaturan. |
+| 2026-12-22 | Preferensi (sambutan, nama, mute, tema) disimpan lewat `AppPreferences` di secure storage | Kunci sudah disiapkan di konstanta; tidak menambah dependency baru. |
+| 2026-12-22 | Onboarding pertama diputuskan di bootstrap sebelum `runApp`; `MeongApp(showOnboarding:)` untuk test | Menghindari layar loading dan menjaga test halaman file tetap fokus. |
+| 2026-12-22 | SFX dibuat sintetis orisinal (MP3, CC0) di `assets/sfx` | Format sesuai prompt, tanpa mengunduh aset pihak ketiga; SfxPlayer tetap diam jika aset/plugin gagal. |
+| 2026-12-22 | `SfxPlayer` memakai satu AudioPlayer per jenis suara | Suara open/pop/swipe/success bisa tumpang tindih tanpa saling memotong. |

@@ -4,6 +4,7 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/core/utils/formatters.dart';
+import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
@@ -50,7 +51,7 @@ class FilesPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _greeting(l10n),
+                      Greeting.forNow(l10n),
                       style: textTheme.bodySmall?.copyWith(color: palette.mute),
                     ),
                     Text(l10n.appName, style: textTheme.displayLarge),
@@ -140,13 +141,6 @@ class FilesPage extends ConsumerWidget {
     };
   }
 
-  String _greeting(AppLocalizations l10n) {
-    final hour = DateTime.now().hour;
-    if (hour < 11) return l10n.greetingMorning;
-    if (hour < 15) return l10n.greetingAfternoon;
-    if (hour < 18) return l10n.greetingEvening;
-    return l10n.greetingNight;
-  }
 }
 
 class _FilesError extends StatelessWidget {

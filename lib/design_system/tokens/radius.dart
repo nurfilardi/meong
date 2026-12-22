@@ -7,4 +7,5 @@ abstract final class AppRadius {
   static const double nav = 24;
   static const double sheet = 28;
   static const double pill = 99;
+  static const double confetti = 3;
 }

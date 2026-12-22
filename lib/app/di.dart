@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/config/env.dart';
 import 'package:meong/core/database/app_database.dart';
 import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
+import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/files/data/files_actions_repository.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
@@ -28,6 +30,16 @@ final filesRepositoryProvider = Provider<FilesRepository>((ref) {
 
 final secureStorageProvider = Provider<SecureStorage>((ref) {
   return SecureStorage();
+});
+
+final appPreferencesProvider = Provider<AppPreferences>((ref) {
+  return AppPreferences(ref.watch(secureStorageProvider));
+});
+
+final sfxPlayerProvider = Provider<SfxPlayer>((ref) {
+  final player = SfxPlayer();
+  ref.onDispose(player.dispose);
+  return player;
 });
 
 final catboxClientProvider = Provider<CatboxClient>((ref) {
