@@ -9,6 +9,7 @@ import 'package:meong/features/albums/presentation/controllers/albums_controller
 import 'package:meong/features/albums/presentation/widgets/album_detail_sheet.dart';
 import 'package:meong/features/albums/presentation/widgets/album_tile.dart';
 import 'package:meong/features/albums/presentation/widgets/create_album_sheet.dart';
+import 'package:meong/features/albums/presentation/widgets/import_album_sheet.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 class AlbumsPage extends ConsumerWidget {
@@ -60,6 +61,13 @@ class AlbumsPage extends ConsumerWidget {
                   onPressed: () => showCreateAlbumSheet(context),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            MButton(
+              label: l10n.albumImport,
+              icon: Icons.link_rounded,
+              variant: MButtonVariant.ghost,
+              onPressed: () => showImportAlbumSheet(context),
             ),
             const SizedBox(height: AppSpacing.xl),
             Expanded(

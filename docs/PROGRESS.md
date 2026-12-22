@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51120581619 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51123186120 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -40,3 +40,7 @@ di WebView), submit ke doregister.php, lalu login otomatis.
 
 Build 9: posisi captcha dipusatkan dengan flex dan hanya widget reCAPTCHA
 yang ditampilkan tanpa bingkai/latar tambahan.
+
+Build 10: impor album dari URL publik catbox.moe (/c/<id>), parsing judul,
+deskripsi, tanggal, dan daftar file album; detail album menampilkan grid file;
+fetch daftar file akun memberi jeda antar halaman untuk mengurangi request.

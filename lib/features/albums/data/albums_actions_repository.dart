@@ -2,15 +2,22 @@ import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/albums_repository.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
+import 'package:meong/core/network/catbox_album_client.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/domain/albums_actions.dart';
 
 /// Implementasi aksi album dengan catbox dan drift.
 class AlbumsActionsRepository implements AlbumsActions {
-  AlbumsActionsRepository(this._client, this._albums, this._storage);
+  AlbumsActionsRepository(
+    this._client,
+    this._albumClient,
+    this._albums,
+    this._storage,
+  );
 
   final CatboxClient _client;
+  final CatboxAlbumClient _albumClient;
   final AlbumsRepository _albums;
   final SecureStorage _storage;
 
@@ -57,6 +64,25 @@ class AlbumsActionsRepository implements AlbumsActions {
           url: url,
           fileNames: names,
           createdAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      throw const Failure(FailureCode.storage);
+    }
+  }
+
+  @override
+  Future<Album> importUrl(String url) async {
+    final data = await _albumClient.fetch(url);
+    try {
+      return await _albums.add(
+        Album(
+          id: 0,
+          title: data.title,
+          description: data.description,
+          url: url.trim(),
+          fileNames: data.files.map((file) => file.fileName).toList(),
+          createdAt: data.createdAt,
         ),
       );
     } catch (_) {

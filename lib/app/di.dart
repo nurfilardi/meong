@@ -16,6 +16,7 @@ import 'package:meong/core/database/app_database.dart';
 import 'package:meong/core/database/drift_albums_repository.dart';
 import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
+import 'package:meong/core/network/catbox_album_client.dart';
 import 'package:meong/core/network/catbox_auth_client.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
@@ -84,6 +85,10 @@ final catboxAuthClientProvider = Provider<CatboxAuthClient>((ref) {
   return CatboxAuthClient();
 });
 
+final catboxAlbumClientProvider = Provider<CatboxAlbumClient>((ref) {
+  return CatboxAlbumClient(ref.watch(dioProvider));
+});
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
     ref.watch(catboxAuthClientProvider),
@@ -146,6 +151,7 @@ final filesActionsProvider = Provider<FilesActions>((ref) {
 final albumsActionsProvider = Provider<AlbumsActions>((ref) {
   return AlbumsActionsRepository(
     ref.watch(catboxClientProvider),
+    ref.watch(catboxAlbumClientProvider),
     ref.watch(albumsRepositoryProvider),
     ref.watch(secureStorageProvider),
   );

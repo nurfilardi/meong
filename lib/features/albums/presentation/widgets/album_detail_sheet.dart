@@ -1,15 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/database/album.dart';
+import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/utils/clipboard_share.dart';
+import 'package:meong/core/utils/file_validator.dart';
 import 'package:meong/core/utils/formatters.dart';
+import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/components/m_confirm_dialog.dart';
 import 'package:meong/design_system/components/m_sheet.dart';
-import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
+import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/features/files/presentation/widgets/file_detail_sheet.dart';
+import 'package:meong/features/files/presentation/widgets/file_visual_kind.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 Future<void> showAlbumDetailSheet(BuildContext context, Album album) {
@@ -141,6 +147,39 @@ class _AlbumDetailSheetState extends ConsumerState<AlbumDetailSheet> {
             SelectableText(
               url,
               style: textTheme.bodySmall?.copyWith(color: palette.ink),
+            ),
+          ],
+          if (album.fileNames.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.albumFilesTitle, style: textTheme.labelMedium),
+            const SizedBox(height: AppSpacing.sm),
+            MasonryGridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              itemCount: album.fileNames.length,
+              itemBuilder: (context, index) {
+                final name = album.fileNames[index];
+                final file = StoredFile(
+                  id: 0,
+                  url: 'https://files.catbox.moe/$name',
+                  name: name,
+                  fileName: name,
+                  sizeBytes: 0,
+                  category: FileValidator.categoryFor(name),
+                  createdAt: album.createdAt,
+                );
+                return FileTile(
+                  url: file.url,
+                  name: file.name,
+                  sizeLabel: l10n.sizeUnknown,
+                  kind: file.category.visualKind,
+                  extension: file.extension,
+                  onTap: () => showFileDetailSheet(context, file),
+                );
+              },
             ),
           ],
           if (_error != null) ...[

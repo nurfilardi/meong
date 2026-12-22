@@ -213,6 +213,7 @@ class CatboxAuthClient {
         }
         if (page >= maxPage) break;
         page++;
+        await Future<void>.delayed(const Duration(milliseconds: 150));
       }
       return files;
     } on Failure {

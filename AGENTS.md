@@ -86,8 +86,10 @@ Alur akun (tanpa API resmi):
   sementara, buka `user/manage.php`, ambil userhash dari teks
   `Your userhash is:`, lalu simpan userhash + cookie sesi di secure storage
   dan username saja untuk tampilan. Password tidak pernah disimpan.
-- Daftar video akun: `GET user/view.php` dengan cookie sesi; hanya entri video
-  yang diparsi dan ditampilkan di halaman File.
+- Daftar file akun: `GET user/view.php` dengan cookie sesi; semua entri file
+  diparsi (maks 20 halaman, jeda 150 ms) dan ditampilkan di halaman File.
+- Album publik: `GET https://catbox.moe/c/<id>` tanpa login; parser mengambil
+  judul, deskripsi, tanggal, dan URL file untuk fitur impor album.
 - Lupa password: `POST user/reset_password.php` dengan `email`.
 - Pendaftaran baru: form username/email/password di aplikasi + `CaptchaBox`
   WebView yang hanya menampilkan widget reCAPTCHA dari halaman resmi

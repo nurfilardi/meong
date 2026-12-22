@@ -27,8 +27,8 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
    daftar video akun setelah refresh.
 5. **Detail file** — preview media, pemutar video/audio, metadata, durasi,
    download, salin link, bagikan, hapus remote/lokal.
-6. **Album** — daftar album lokal, buat album dari file terpilih, detail dan
-   hapus catatan lokal.
+6. **Album** — daftar album lokal, buat album dari file terpilih, impor album
+dari URL publik `/c/<id>`, lihat grid file album di detail, dan hapus catatan lokal.
 7. **Setting** — terbagi menjadi kategori Akun (username + keluar), Tampilan
    (tema, mute, putar ulang sambutan), Cadangan (ekspor/impor JSON), dan
    Tentang aplikasi (paket, versi, developer, repositori, Trakteer, Telegram,

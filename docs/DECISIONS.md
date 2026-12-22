@@ -57,3 +57,5 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Halaman File menampilkan semua file akun catbox yang login dari `user/view.php`, bukan hanya video | Entri dipetakan ke kategori lewat ekstensi; file yang diblokir aplikasi diabaikan. |
 | 2026-12-22 | Pendaftaran memakai form native + CaptchaBox WebView yang hanya menampilkan widget reCAPTCHA | Halaman register catbox dimuat lalu CSS menyembunyikan semua selain `.g-recaptcha`; token dikirim ke doregister.php, lalu login otomatis. |
 | 2026-12-22 | CaptchaBox memindahkan `.g-recaptcha` ke body flex center dan menyembunyikan semua elemen lain | Tombol captcha tepat di tengah; hanya UI reCAPTCHA yang terlihat tanpa elemen halaman lain. |
+| 2026-12-22 | Impor album dari URL publik `/c/<id>` memakai parser HTML halaman album | Mengambil judul, deskripsi, tanggal, dan URL file; file yang diblokir aplikasi diabaikan; album disimpan lokal. |
+| 2026-12-22 | Fetch daftar file akun dibatasi 20 halaman dengan jeda 150 ms antar halaman | Catbox tidak punya API daftar file dan tidak mendokumentasikan rate limit; jeda mengurangi risiko dibatasi saat akun punya banyak file. |

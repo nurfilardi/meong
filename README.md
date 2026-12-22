@@ -27,7 +27,8 @@ sambutan pertama.
   Detail mendukung salin link, download, share, dan hapus.
 - Tombol **Download** untuk semua jenis file di halaman detail.
 - Detail file: salin link, bagikan, hapus remote/lokal.
-- Album catbox yang tercatat di riwayat lokal.
+- Album catbox yang tercatat di riwayat lokal, impor album dari URL
+  `https://catbox.moe/c/...`, dan tampilan file di dalam album.
 - Menerima share foto, video, file, dan URL dari aplikasi lain.
 - Sambutan interaktif kucing dalam kerdus: mata mengikuti sentuhan, kucing
   keluar dari kerdus, isi userhash, seret file, konfeti, dan SFX. Sambutan
@@ -52,7 +53,7 @@ sambutan pertama.
 - `userhash` tidak pernah dicatat ke log.
 - Login memakai akun catbox yang sudah terdaftar; userhash diambil otomatis
   dari halaman Manage Account catbox dan cookie sesi sementara disimpan di
-  secure storage untuk membaca daftar video akun.
+  secure storage untuk membaca daftar file akun.
 - Pendaftaran akun baru tersedia di dalam aplikasi: form username/email/password
   dengan widget reCAPTCHA catbox.moe saja; setelah captcha selesai, akun dibuat
   dan aplikasi otomatis login.

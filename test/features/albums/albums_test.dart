@@ -36,6 +36,18 @@ class _FakeAlbumsActions implements AlbumsActions {
   Future<void> removeLocal(int id) async {
     removedId = id;
   }
+
+  @override
+  Future<Album> importUrl(String url) async {
+    return Album(
+      id: 2,
+      title: 'Imported',
+      description: '',
+      url: url,
+      fileNames: const ['a.jpg'],
+      createdAt: DateTime.utc(2026, 12, 22),
+    );
+  }
 }
 
 StoredFile _file() {

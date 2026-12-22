@@ -10,4 +10,7 @@ abstract interface class AlbumsActions {
   });
 
   Future<void> removeLocal(int id);
+
+  /// Mengambil album publik dari URL lalu menyimpannya ke riwayat lokal.
+  Future<Album> importUrl(String url);
 }
