@@ -17,36 +17,48 @@ class CaptchaBox extends StatefulWidget {
 
 class _CaptchaBoxState extends State<CaptchaBox> {
   late final WebViewController _controller;
-  double _height = 92;
+  double _height = 96;
   Timer? _fallbackTimer;
+
+  static const _userAgent =
+      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
   @override
   void initState() {
     super.initState();
-    _controller =
-        WebViewController()
-          ..setJavaScriptMode(JavaScriptMode.unrestricted)
-          ..setBackgroundColor(Colors.transparent)
-          ..addJavaScriptChannel(
-            'MeongCaptcha',
-            onMessageReceived: (message) => widget.onToken(message.message),
-          )
-          ..addJavaScriptChannel(
-            'MeongCaptchaState',
-            onMessageReceived: (message) {
-              if (!mounted) return;
-              final expanded = message.message == 'expanded';
-              final next = expanded ? 500.0 : 92.0;
-              if (next != _height) setState(() => _height = next);
-            },
-          )
-          ..setNavigationDelegate(
-            NavigationDelegate(
-              onPageFinished: (_) => _inject(),
-            ),
-          )
-          ..loadRequest(Uri.parse(AppConstants.registerUrl));
+    _controller = WebViewController();
+    unawaited(_setup());
     _fallbackTimer = Timer(const Duration(seconds: 2), _inject);
+  }
+
+  Future<void> _setup() async {
+    try {
+      await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await _controller.setUserAgent(_userAgent);
+      await _controller.setBackgroundColor(Colors.transparent);
+      await _controller.addJavaScriptChannel(
+        'MeongCaptcha',
+        onMessageReceived: (message) => widget.onToken(message.message),
+      );
+      await _controller.addJavaScriptChannel(
+        'MeongCaptchaState',
+        onMessageReceived: (message) {
+          if (!mounted) return;
+          final expanded = message.message == 'expanded';
+          final next = expanded ? 500.0 : 96.0;
+          if (next != _height) setState(() => _height = next);
+        },
+      );
+      await _controller.setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (_) => unawaited(_inject()),
+        ),
+      );
+      await _controller.loadRequest(Uri.parse(AppConstants.registerUrl));
+    } catch (_) {
+      // WebView gagal disiapkan; biarkan UI tetap ringkas.
+    }
   }
 
   Future<void> _inject() async {
@@ -65,12 +77,30 @@ class _CaptchaBoxState extends State<CaptchaBox> {
     style.id='meong-captcha-style';
     document.head.appendChild(style);
   }
-  style.textContent="html,body{background:#$hex!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;}body *{visibility:hidden!important;}.g-recaptcha,.g-recaptcha *,.g-recaptcha iframe{visibility:visible!important;}.g-recaptcha{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:2147483647!important;display:block!important;}";
+  style.textContent="html,body{background:#$hex!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;}body *{visibility:hidden!important;}";
+  function patchLayout(){
+    var r=document.querySelector('.g-recaptcha');
+    if (!r) return;
+    var n=r;
+    while (n && n !== document.documentElement) {
+      n.style.setProperty('visibility','visible','important');
+      n=n.parentElement;
+    }
+    r.style.setProperty('visibility','visible','important');
+    r.style.setProperty('position','fixed','important');
+    r.style.setProperty('left','50%','important');
+    r.style.setProperty('top','50%','important');
+    r.style.setProperty('transform','translate(-50%,-50%)','important');
+    r.style.setProperty('z-index','2147483647','important');
+    r.style.setProperty('display','block','important');
+  }
+  patchLayout();
   var last='';
   var lastMode='';
   if (window.__meongCaptchaTimer) clearInterval(window.__meongCaptchaTimer);
   window.__meongCaptchaTimer=setInterval(function(){
     try {
+      patchLayout();
       var t=(window.grecaptcha && grecaptcha.getResponse && grecaptcha.getResponse()) || (document.querySelector('#g-recaptcha-response')||{}).value || '';
       if (t !== last) { last=t; MeongCaptcha.postMessage(t || ''); }
       var f=document.querySelector('.g-recaptcha iframe');
