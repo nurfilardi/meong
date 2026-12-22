@@ -73,6 +73,18 @@ def patch_manifest() -> None:
         permission = '\n    <uses-permission android:name="android.permission.INTERNET"/>'
         text = text[: match.end()] + permission + text[match.end() :]
 
+    if "READ_EXTERNAL_STORAGE" not in text:
+        permissions = (
+            '\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"'
+            ' android:maxSdkVersion="32"/>'
+        )
+        anchor = 'android:name="android.permission.INTERNET"'
+        pos = text.find(anchor)
+        if pos != -1:
+            end = text.find('/>', pos)
+            if end != -1:
+                text = text[: end + 2] + permissions + text[end + 2 :]
+
     if "android.intent.action.SEND" not in text:
         close = text.find("</activity>")
         if close == -1:

@@ -1,16 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/app/theme_mode_codec.dart';
 import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/config/env.dart';
+import 'package:meong/core/database/albums_repository.dart';
 import 'package:meong/core/database/app_database.dart';
+import 'package:meong/core/database/drift_albums_repository.dart';
 import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
+import 'package:meong/features/albums/data/albums_actions_repository.dart';
+import 'package:meong/features/albums/domain/albums_actions.dart';
 import 'package:meong/features/files/data/files_actions_repository.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
+import 'package:meong/features/settings/data/account_actions_repository.dart';
+import 'package:meong/features/settings/domain/account_actions.dart';
+import 'package:meong/features/share/data/share_upload_repository_impl.dart';
+import 'package:meong/features/share/domain/share_upload_repository.dart';
 import 'package:meong/features/upload/data/upload_repository.dart';
 
 /// Lingkungan aktif; di-override di bootstrap.
@@ -28,12 +39,26 @@ final filesRepositoryProvider = Provider<FilesRepository>((ref) {
   return DriftFilesRepository(ref.watch(appDatabaseProvider));
 });
 
+final albumsRepositoryProvider = Provider<AlbumsRepository>((ref) {
+  return DriftAlbumsRepository(ref.watch(appDatabaseProvider));
+});
+
 final secureStorageProvider = Provider<SecureStorage>((ref) {
   return SecureStorage();
 });
 
 final appPreferencesProvider = Provider<AppPreferences>((ref) {
   return AppPreferences(ref.watch(secureStorageProvider));
+});
+
+final userhashProvider = FutureProvider<String?>((ref) async {
+  try {
+    final value =
+        (await ref.watch(secureStorageProvider).readUserhash())?.trim() ?? '';
+    return value.isEmpty ? null : value;
+  } catch (_) {
+    return null;
+  }
 });
 
 final sfxPlayerProvider = Provider<SfxPlayer>((ref) {
@@ -62,16 +87,60 @@ final filesActionsProvider = Provider<FilesActions>((ref) {
   );
 });
 
-/// Mode tema aplikasi (system/light/dark).
+final albumsActionsProvider = Provider<AlbumsActions>((ref) {
+  return AlbumsActionsRepository(
+    ref.watch(catboxClientProvider),
+    ref.watch(albumsRepositoryProvider),
+    ref.watch(secureStorageProvider),
+  );
+});
+
+final accountActionsProvider = Provider<AccountActions>((ref) {
+  return AccountActionsRepository(
+    ref.watch(secureStorageProvider),
+    ref.watch(filesRepositoryProvider),
+  );
+});
+
+final shareUploadRepositoryProvider = Provider<ShareUploadRepository>((ref) {
+  return ShareUploadRepositoryImpl(
+    ref.watch(catboxClientProvider),
+    ref.watch(filesRepositoryProvider),
+    ref.watch(secureStorageProvider),
+  );
+});
+
+/// Mode tema aplikasi (system/light/dark), disimpan di preferensi.
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
-  ThemeModeNotifier.new,
+  () => ThemeModeNotifier(),
 );
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
+  ThemeModeNotifier([this._initial = ThemeMode.system]);
+
+  final ThemeMode _initial;
+
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() => _initial;
 
   void setMode(ThemeMode mode) {
     state = mode;
+    unawaited(
+      ref.read(appPreferencesProvider).setThemeMode(themeModeToString(mode)),
+    );
+  }
+}
+
+/// Status bisu suara, disimpan di preferensi.
+final muteProvider = NotifierProvider<MuteNotifier, bool>(MuteNotifier.new);
+
+class MuteNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(sfxPlayerProvider).muted;
+
+  Future<void> setMuted(bool value) async {
+    ref.read(sfxPlayerProvider).setMuted(value);
+    state = value;
+    await ref.read(appPreferencesProvider).setMuted(value);
   }
 }

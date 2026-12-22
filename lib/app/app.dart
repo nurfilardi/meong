@@ -5,16 +5,24 @@ import 'package:meong/app/router.dart';
 import 'package:meong/design_system/theme/dark_theme.dart';
 import 'package:meong/design_system/theme/light_theme.dart';
 import 'package:meong/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:meong/features/share/presentation/widgets/share_intent_listener.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 class MeongApp extends ConsumerWidget {
-  const MeongApp({super.key, this.showOnboarding = false});
+  const MeongApp({
+    super.key,
+    this.showOnboarding = false,
+    this.listenForShares = false,
+  });
 
   final bool showOnboarding;
+  final bool listenForShares;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    const router = AppRouter();
+    final Widget home = showOnboarding ? const OnboardingPage() : router;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -24,7 +32,9 @@ class MeongApp extends ConsumerWidget {
       themeMode: themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: showOnboarding ? const OnboardingPage() : const AppRouter(),
+      home: listenForShares && !showOnboarding
+          ? const ShareIntentListener(child: router)
+          : home,
     );
   }
 }

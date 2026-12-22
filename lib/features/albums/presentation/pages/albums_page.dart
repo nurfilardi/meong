@@ -1,16 +1,25 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/core/database/album.dart';
+import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
+import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
+import 'package:meong/features/albums/presentation/widgets/album_detail_sheet.dart';
+import 'package:meong/features/albums/presentation/widgets/album_tile.dart';
+import 'package:meong/features/albums/presentation/widgets/create_album_sheet.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-class AlbumsPage extends StatelessWidget {
+class AlbumsPage extends ConsumerWidget {
   const AlbumsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final albumsAsync = ref.watch(albumsProvider);
+    final albums = albumsAsync.value ?? const <Album>[];
 
     return SafeArea(
       bottom: false,
@@ -24,34 +33,114 @@ class AlbumsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.albumsTitle, style: textTheme.displayLarge),
-            const SizedBox(height: AppSpacing.xl),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.bottomClearance),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.folder_open_rounded,
-                        size: 48,
-                        color: palette.mute,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(l10n.albumsEmptyTitle, style: textTheme.titleLarge),
-                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.albumsTitle, style: textTheme.displayLarge),
+                      const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        l10n.albumsEmptyBody,
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
+                        l10n.albumCount(albums.length),
+                        style: textTheme.bodySmall?.copyWith(
                           color: palette.mute,
                         ),
                       ),
                     ],
                   ),
                 ),
+                MButton(
+                  label: l10n.albumNew,
+                  icon: Icons.add_rounded,
+                  expanded: false,
+                  onPressed: () => showCreateAlbumSheet(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Expanded(
+              child: albumsAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.errorStorage,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: palette.mute,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(
+                        width: 160,
+                        child: MButton(
+                          label: l10n.retry,
+                          onPressed: () => ref.invalidate(albumsProvider),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return _AlbumsEmpty(
+                      title: l10n.albumsEmptyTitle,
+                      body: l10n.albumsEmptyBody,
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.only(
+                      bottom: AppSpacing.bottomClearance,
+                    ),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.sm),
+                    itemBuilder: (context, index) {
+                      final album = items[index];
+                      return AlbumTile(
+                        album: album,
+                        onTap: () => showAlbumDetailSheet(context, album),
+                      );
+                    },
+                  );
+                },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AlbumsEmpty extends StatelessWidget {
+  const _AlbumsEmpty({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.bottomClearance),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.folder_open_rounded, size: 48, color: palette.mute),
+            const SizedBox(height: AppSpacing.md),
+            Text(title, style: textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: palette.mute),
             ),
           ],
         ),

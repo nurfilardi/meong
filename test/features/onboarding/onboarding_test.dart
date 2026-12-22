@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/app.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
+import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 import 'package:meong/features/onboarding/presentation/widgets/cat_box.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
@@ -52,6 +54,9 @@ Future<void> _pumpFirstRun(
         sfxPlayerProvider.overrideWithValue(sfx),
         filesHistoryProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value(const <StoredFile>[]),
+        ),
+        albumsProvider.overrideWith(
+          (ref) => Stream<List<Album>>.value(const <Album>[]),
         ),
       ],
       child: const MeongApp(showOnboarding: true),
