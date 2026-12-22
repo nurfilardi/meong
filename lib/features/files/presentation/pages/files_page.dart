@@ -25,7 +25,7 @@ class FilesPage extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final filter = ref.watch(fileFilterProvider);
     final filesAsync = ref.watch(filesHistoryProvider);
-    final files = filesAsync.valueOrNull ?? const <StoredFile>[];
+    final files = filesAsync.value ?? const <StoredFile>[];
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     return SafeArea(

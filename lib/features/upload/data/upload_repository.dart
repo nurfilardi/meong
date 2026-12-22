@@ -15,13 +15,7 @@ typedef UploadPickedCallback = void Function(String fileName);
 
 /// Alur memilih file, upload ke catbox, lalu menyimpan riwayat.
 class UploadRepository {
-  UploadRepository({
-    required CatboxClient client,
-    required FilesRepository files,
-    required SecureStorage storage,
-  }) : _client = client,
-       _files = files,
-       _storage = storage;
+  UploadRepository(this._client, this._files, this._storage);
 
   final CatboxClient _client;
   final FilesRepository _files;

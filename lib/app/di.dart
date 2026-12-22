@@ -34,9 +34,9 @@ final catboxClientProvider = Provider<CatboxClient>((ref) {
 
 final uploadRepositoryProvider = Provider<UploadRepository>((ref) {
   return UploadRepository(
-    client: ref.watch(catboxClientProvider),
-    files: ref.watch(filesRepositoryProvider),
-    storage: ref.watch(secureStorageProvider),
+    ref.watch(catboxClientProvider),
+    ref.watch(filesRepositoryProvider),
+    ref.watch(secureStorageProvider),
   );
 });
 
