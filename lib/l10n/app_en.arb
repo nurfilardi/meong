@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appName": "Meong",
+  "tagline": "Unofficial catbox.moe client",
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "errorTimeout": "The request timed out. Please try again.",
+  "errorServer": "catbox.moe is having trouble. Try again later.",
+  "errorInvalidResponse": "Unexpected response from catbox.moe.",
+  "errorUploadFailed": "Upload failed. Please try again.",
+  "errorDeleteFailed": "Could not delete the file.",
+  "errorAlbumFailed": "Could not process the album.",
+  "errorFileTooLarge": "File is larger than 200 MB.",
+  "errorFileTypeNotAllowed": "This file type is not allowed.",
+  "errorEmptyFile": "The file is empty.",
+  "errorFileReadFailed": "Could not read the file.",
+  "errorInvalidUrl": "Enter a valid http(s) URL.",
+  "errorNotFound": "Not found.",
+  "errorUnauthorized": "Your userhash is missing or invalid.",
+  "errorStorage": "Could not access local storage.",
+  "errorUnknown": "Something went wrong. Please try again."
+}

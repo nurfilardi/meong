@@ -1,0 +1,21 @@
+{
+  "@@locale": "id",
+  "appName": "Meong",
+  "tagline": "Klien tidak resmi catbox.moe",
+  "errorNetwork": "Tidak ada koneksi. Periksa internet lalu coba lagi.",
+  "errorTimeout": "Permintaan terlalu lama. Coba lagi.",
+  "errorServer": "catbox.moe sedang bermasalah. Coba lagi nanti.",
+  "errorInvalidResponse": "Balasan catbox.moe tidak dikenali.",
+  "errorUploadFailed": "Upload gagal. Coba lagi.",
+  "errorDeleteFailed": "File gagal dihapus.",
+  "errorAlbumFailed": "Album gagal diproses.",
+  "errorFileTooLarge": "Ukuran file lebih dari 200 MB.",
+  "errorFileTypeNotAllowed": "Tipe file ini tidak diizinkan.",
+  "errorEmptyFile": "File kosong.",
+  "errorFileReadFailed": "File tidak bisa dibaca.",
+  "errorInvalidUrl": "Masukkan URL http(s) yang valid.",
+  "errorNotFound": "Tidak ditemukan.",
+  "errorUnauthorized": "Userhash kosong atau tidak valid.",
+  "errorStorage": "Penyimpanan lokal tidak bisa diakses.",
+  "errorUnknown": "Terjadi kesalahan. Coba lagi."
+}

@@ -1,0 +1,37 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.g.dart
+*.freezed.dart
+lib/l10n/generated/
+
+# Generated platform folders (dibuat di CI)
+/android/
+/ios/
+/linux/
+/macos/
+/web/
+/windows/
+.metadata
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android signing (JANGAN commit)
+*.jks
+*.keystore
+key.properties
+
+# Tooling
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+# Keputusan Teknis Meong
+
+Catatan keputusan kecil yang diambil selama pengerjaan.
+
+| Tanggal | Keputusan | Alasan |
+| --- | --- | --- |
+| 2026-12-22 | Flutter 3.50.4 / Dart 3.14.4 dipin di CI | Versi stable terbaru saat mulai. |
+| 2026-12-22 | Material UI diimpor dari `package:material_ui/material_ui.dart` | Template Flutter 3.50 memakai paket ini; `flutter/material.dart` deprecated. |
+| 2026-12-22 | `android/` dibuat di CI dan tidak di-commit | Prompt mewajibkan `flutter create` + patch di CI; menghindari drift config. |
+| 2026-12-22 | Application ID `id.nurfilardi.meong` | Org `id.nurfilardi`, nama proyek `meong`. |
+| 2026-12-22 | Provider Riverpod manual (tanpa riverpod_generator) | Mengurangi codegen; build_runner hanya untuk drift. |
+| 2026-12-22 | Tema mengikuti sistem; locale mengikuti perangkat (fallback en) | `supportedLocales` id + en, template `app_en.arb`. |
+| 2026-12-22 | Lint gaya (prefer_const, sort_child, dll.) dimatikan | Tidak ada analyze lokal; fokus pada error/warning nyata. |
+| 2026-12-22 | `deprecated_member_use` diabaikan sementara | Flutter 3.50 lebih baru dari pengetahuan awal; hindari gagal CI karena info. |
+| 2026-12-22 | Release signing fallback ke debug jika secret kosong | CI tetap hijau sebelum keystore user tersedia; didokumentasikan di README. |
