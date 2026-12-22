@@ -9,7 +9,6 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
-import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 import 'package:meong/design_system/components/cat_box.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
 
@@ -46,9 +45,7 @@ Future<void> _pumpFirstRun(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
-        filesHistoryProvider.overrideWith(
-          (ref) => Stream<List<StoredFile>>.value(const <StoredFile>[]),
-        ),
+        accountVideosProvider.overrideWith((ref) async => const <StoredFile>[]),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const <Album>[]),
         ),
@@ -93,6 +90,6 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(prefs.seen, isTrue);
-    expect(find.text('No files yet'), findsOneWidget);
+    expect(find.text('No videos yet'), findsOneWidget);
   });
 }

@@ -14,7 +14,6 @@ import 'package:meong/design_system/components/m_confirm_dialog.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/domain/delete_outcome.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
-import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 
 const _url = 'https://files.catbox.moe/abc123.jpg';
 
@@ -57,9 +56,7 @@ Future<void> _pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        filesHistoryProvider.overrideWith(
-          (ref) => Stream<List<StoredFile>>.value(<StoredFile>[_file]),
-        ),
+        accountVideosProvider.overrideWith((ref) async => <StoredFile>[_file]),
         filesActionsProvider.overrideWithValue(actions),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const []),

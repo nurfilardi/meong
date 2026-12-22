@@ -29,7 +29,7 @@ class FilesEmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.folder_open_rounded,
+                Icons.video_library_outlined,
                 size: 44,
                 color: palette.ink,
               ),

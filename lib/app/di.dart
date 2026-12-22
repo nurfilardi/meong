@@ -9,6 +9,8 @@ import 'package:meong/core/auth/auth_session.dart';
 import 'package:meong/core/config/app_info.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/config/env.dart';
+import 'package:meong/core/database/stored_file.dart';
+import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/database/albums_repository.dart';
 import 'package:meong/core/database/app_database.dart';
 import 'package:meong/core/database/drift_albums_repository.dart';
@@ -92,6 +94,17 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 final authSessionProvider = FutureProvider<AuthSession?>((ref) async {
   return ref.watch(authRepositoryProvider).restore();
+});
+
+/// Daftar video milik akun catbox yang sedang login (dari halaman view.php).
+final accountVideosProvider = FutureProvider<List<StoredFile>>((ref) async {
+  final session = await ref.watch(authSessionProvider.future);
+  if (session == null) return const <StoredFile>[];
+  final cookie = (await ref.watch(secureStorageProvider).readCatboxSession())
+          ?.trim() ??
+      '';
+  if (cookie.isEmpty) throw const Failure(FailureCode.sessionExpired);
+  return ref.watch(catboxAuthClientProvider).fetchVideos(cookie);
 });
 
 /// Menandai sambutan sudah selesai tanpa perlu navigasi manual.

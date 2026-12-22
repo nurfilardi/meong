@@ -1,21 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/app/di.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/core/utils/formatters.dart';
 import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:meong/features/files/presentation/controllers/files_controller.dart';
-import 'package:meong/features/files/presentation/controllers/files_filter_controller.dart';
 import 'package:meong/features/files/presentation/widgets/file_detail_sheet.dart';
 import 'package:meong/features/files/presentation/widgets/file_visual_kind.dart';
 import 'package:meong/features/files/presentation/widgets/files_empty_state.dart';
-import 'package:meong/features/files/presentation/widgets/files_filter_bar.dart';
 import 'package:meong/features/upload/presentation/widgets/upload_sheet.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -27,8 +24,7 @@ class FilesPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final filter = ref.watch(fileFilterProvider);
-    final filesAsync = ref.watch(filesHistoryProvider);
+    final filesAsync = ref.watch(accountVideosProvider);
     final files = filesAsync.value ?? const <StoredFile>[];
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -67,8 +63,6 @@ class FilesPage extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
-            const FilesFilterBar(),
             const SizedBox(height: AppSpacing.page),
             Expanded(
               child: filesAsync.when(
@@ -77,39 +71,39 @@ class FilesPage extends ConsumerWidget {
                   message: error is Failure
                       ? error.message(l10n)
                       : l10n.errorUnknown,
-                  onRetry: () => ref.invalidate(filesHistoryProvider),
+                  onRetry: () => ref.invalidate(accountVideosProvider),
                 ),
-                data: (all) {
-                  if (all.isEmpty) {
+                data: (items) {
+                  if (items.isEmpty) {
                     return FilesEmptyState(
                       onUpload: () => showUploadSheet(context),
                     );
                   }
-                  final visible = _applyFilter(all, filter);
-                  if (visible.isEmpty) {
-                    return _NoMatch(label: l10n.filesNoMatch);
-                  }
-                  return MasonryGridView.count(
-                    padding: const EdgeInsets.only(
-                      bottom: AppSpacing.bottomClearance,
+                  return RefreshIndicator(
+                    onRefresh: () async =>
+                        ref.invalidate(accountVideosProvider),
+                    child: MasonryGridView.count(
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.bottomClearance,
+                      ),
+                      crossAxisCount: 2,
+                      mainAxisSpacing: AppSpacing.md,
+                      crossAxisSpacing: AppSpacing.md,
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final file = items[index];
+                        return FileTile(
+                          url: file.url,
+                          name: file.name,
+                          sizeLabel: file.sizeBytes > 0
+                              ? Formatters.bytes(file.sizeBytes, locale: locale)
+                              : l10n.sizeUnknown,
+                          kind: file.category.visualKind,
+                          extension: file.extension,
+                          onTap: () => showFileDetailSheet(context, file),
+                        );
+                      },
                     ),
-                    crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.md,
-                    crossAxisSpacing: AppSpacing.md,
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final file = visible[index];
-                      return FileTile(
-                        url: file.url,
-                        name: file.name,
-                        sizeLabel: file.sizeBytes > 0
-                            ? Formatters.bytes(file.sizeBytes, locale: locale)
-                            : l10n.sizeUnknown,
-                        kind: file.category.visualKind,
-                        extension: file.extension,
-                        onTap: () => showFileDetailSheet(context, file),
-                      );
-                    },
                   );
                 },
               ),
@@ -119,26 +113,6 @@ class FilesPage extends ConsumerWidget {
       ),
     );
   }
-
-  List<StoredFile> _applyFilter(List<StoredFile> files, FileFilter filter) {
-    return switch (filter) {
-      FileFilter.all => files,
-      FileFilter.image => files
-          .where((file) => file.category == FileCategory.image)
-          .toList(growable: false),
-      FileFilter.video => files
-          .where((file) => file.category == FileCategory.video)
-          .toList(growable: false),
-      FileFilter.other => files
-          .where(
-            (file) =>
-                file.category == FileCategory.audio ||
-                file.category == FileCategory.other,
-          )
-          .toList(growable: false),
-    };
-  }
-
 }
 
 class _FilesError extends StatelessWidget {
@@ -172,29 +146,6 @@ class _FilesError extends StatelessWidget {
               child: MButton(label: l10n.retry, onPressed: onRetry),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NoMatch extends StatelessWidget {
-  const _NoMatch({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.bottomClearance),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: palette.mute,
-          ),
         ),
       ),
     );

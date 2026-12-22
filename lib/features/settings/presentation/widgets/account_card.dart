@@ -28,6 +28,7 @@ class AccountCard extends ConsumerWidget {
       await ref.read(authRepositoryProvider).logout();
       ref.invalidate(authSessionProvider);
       ref.invalidate(userhashProvider);
+      ref.invalidate(accountVideosProvider);
     } on Failure catch (failure) {
       messenger.showSnackBar(
         SnackBar(content: Text(failure.message(l10n))),

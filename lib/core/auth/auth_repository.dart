@@ -22,6 +22,7 @@ class AuthRepository {
     }
     try {
       await _storage.writeUserhash(account.userhash);
+      await _storage.writeCatboxSession(account.sessionCookie);
       await _preferences.setCatboxUsername(account.username);
     } catch (_) {
       throw const Failure(FailureCode.storage);
@@ -37,8 +38,9 @@ class AuthRepository {
   Future<AuthSession?> restore() async {
     try {
       final hash = (await _storage.readUserhash())?.trim() ?? '';
+      final cookie = (await _storage.readCatboxSession())?.trim() ?? '';
       final username = (await _preferences.catboxUsername()).trim();
-      if (hash.isEmpty || username.isEmpty) return null;
+      if (hash.isEmpty || cookie.isEmpty || username.isEmpty) return null;
       return AuthSession(username: username);
     } catch (_) {
       return null;
@@ -48,6 +50,7 @@ class AuthRepository {
   Future<void> logout() async {
     try {
       await _storage.clearUserhash();
+      await _storage.clearCatboxSession();
       await _preferences.setCatboxUsername('');
     } catch (_) {
       throw const Failure(FailureCode.storage);

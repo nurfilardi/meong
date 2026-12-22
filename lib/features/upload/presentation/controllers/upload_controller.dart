@@ -70,6 +70,7 @@ class UploadController extends Notifier<UploadState> {
         return;
       }
       state = UploadSuccess(file);
+      ref.invalidate(accountVideosProvider);
     } on Failure catch (failure) {
       state = UploadFailure(failure);
     } catch (_) {
@@ -84,6 +85,7 @@ class UploadController extends Notifier<UploadState> {
           .read(uploadRepositoryProvider)
           .uploadFromUrl(url, onProgress: _updateProgress);
       state = UploadSuccess(file);
+      ref.invalidate(accountVideosProvider);
     } on Failure catch (failure) {
       state = UploadFailure(failure);
     } catch (_) {

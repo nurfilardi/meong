@@ -86,6 +86,7 @@ class SharedUploadController extends Notifier<SharedUploadState> {
         );
         stored.add(result);
       }
+      ref.invalidate(accountVideosProvider);
       state = SharedUploadDone(stored);
     } on Failure catch (failure) {
       state = SharedUploadFailed(failure);

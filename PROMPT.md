@@ -18,11 +18,12 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
    sambutan interaktif: ketuk kerdus, kucing muncul dan mata mengikuti
    sentuhan, seret file ke kerdus, konfeti, dan SFX. Sambutan tidak dapat
    dilewati.
-3. **File** — grid masonry sesuai rasio asli media, filter Semua/Foto/Video/
-   Lain, preview foto/video asli, durasi video/audio, artwork audio bawaan,
-   nama file terlihat, dan tombol download di detail.
+3. **File** — menampilkan hanya video milik akun catbox yang sedang login
+   (dari `user/view.php`), grid masonry sesuai rasio video, durasi, nama file,
+   dan tombol download di detail.
 4. **Upload** — sumber Galeri (foto + video melalui Android Photo Picker),
-   File, atau URL; progress upload; salin link.
+   File, atau URL; progress upload; salin link. Video yang diupload muncul di
+   daftar video akun setelah refresh.
 5. **Detail file** — preview media, pemutar video/audio, metadata, durasi,
    download, salin link, bagikan, hapus remote/lokal.
 6. **Album** — daftar album lokal, buat album dari file terpilih, detail dan

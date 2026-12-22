@@ -17,12 +17,13 @@ sambutan pertama.
 
 - Upload dari **Galeri** (foto + video lewat Android Photo Picker), **File**,
   atau **URL**, lengkap dengan progress upload.
+- Halaman utama menampilkan **hanya video milik akun catbox yang sedang
+  login**, diambil dari halaman `user/view.php` akun tersebut.
 - Riwayat upload lokal berbasis SQLite/drift, bisa diekspor dan diimpor JSON.
-- Grid masonry bergaya Pinterest sesuai rasio asli foto/video, dengan cache
+- Grid masonry bergaya Pinterest sesuai rasio asli video, dengan cache
   gambar disk/memori, placeholder stabil, dan fade-in halus.
-- Foto tampil langsung dari URL; video bisa diputar di dalam aplikasi dengan
-  durasi; audio memiliki artwork bawaan, durasi, dan pemutar; file lain
-  menampilkan ekstensi dan nama file.
+- Video tampil langsung dari URL dan bisa diputar di dalam aplikasi dengan
+  durasi; detail tetap mendukung salin link, download, share, dan hapus.
 - Tombol **Download** untuk semua jenis file di halaman detail.
 - Detail file: salin link, bagikan, hapus remote/lokal.
 - Album catbox yang tercatat di riwayat lokal.
@@ -49,7 +50,8 @@ sambutan pertama.
 - EXIF foto dibuang sebelum upload (foto hingga 50 MB).
 - `userhash` tidak pernah dicatat ke log.
 - Login memakai akun catbox yang sudah terdaftar; userhash diambil otomatis
-  dari halaman Manage Account catbox lalu disimpan di secure storage.
+  dari halaman Manage Account catbox dan cookie sesi sementara disimpan di
+  secure storage untuk membaca daftar video akun.
 - Pendaftaran akun baru dilakukan di halaman resmi catbox.moe karena memakai
   reCAPTCHA; tautan pendaftaran tersedia di layar masuk.
 - Lupa password mengirim reset ke email akun melalui halaman resmi catbox.

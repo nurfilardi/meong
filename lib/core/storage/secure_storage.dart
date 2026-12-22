@@ -18,6 +18,14 @@ class SecureStorage {
 
   Future<void> clearUserhash() => remove(AppConstants.keyUserhash);
 
+  Future<String?> readCatboxSession() =>
+      readString(AppConstants.keyCatboxSession);
+
+  Future<void> writeCatboxSession(String value) =>
+      writeString(AppConstants.keyCatboxSession, value);
+
+  Future<void> clearCatboxSession() => remove(AppConstants.keyCatboxSession);
+
   Future<String?> readString(String key) => _storage.read(key: key);
 
   Future<void> writeString(String key, String value) {

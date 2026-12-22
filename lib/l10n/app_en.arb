@@ -9,10 +9,6 @@
   "navFiles": "Files",
   "navAlbums": "Albums",
   "navSettings": "Settings",
-  "filterAll": "All",
-  "filterPhotos": "Photos",
-  "filterVideos": "Videos",
-  "filterOther": "Other",
   "fileCount": "{count, plural, =0{0 files} =1{1 file} other{{count} files}}",
   "@fileCount": {
     "description": "Jumlah file di riwayat",
@@ -22,9 +18,8 @@
       }
     }
   },
-  "filesEmptyTitle": "No files yet",
-  "filesEmptyBody": "Tap upload to send your first file.",
-  "filesNoMatch": "No files match this filter.",
+  "filesEmptyTitle": "No videos yet",
+  "filesEmptyBody": "Upload a video to see it in this account.",
   "retry": "Try again",
   "sizeUnknown": "—",
   "onboardingTapBox": "Tap the box",
@@ -184,6 +179,7 @@
   "errorNotFound": "Not found.",
   "errorUnauthorized": "Catbox userhash is missing or invalid. Check Settings.",
   "errorLoginFailed": "Invalid username or password.",
+  "errorSessionExpired": "Catbox session expired. Sign out and sign in again.",
   "errorEmailNotFound": "No catbox account uses that email.",
   "errorInvalidBackup": "The backup file is not valid.",
   "errorStorage": "Could not access local storage.",

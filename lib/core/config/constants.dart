@@ -9,6 +9,7 @@ abstract final class AppConstants {
   static const String loginUrl = 'https://catbox.moe/user/dologin.php';
   static const String manageAccountUrl = 'https://catbox.moe/user/manage.php';
   static const String resetPasswordUrl = 'https://catbox.moe/user/reset_password.php';
+  static const String viewFilesUrl = 'https://catbox.moe/user/view.php';
   static const String registerUrl = 'https://catbox.moe/user/register.php';
   static const String telegramUrl = 'https://t.me/filzdev';
   static const String apiUrl = 'https://catbox.moe/user/api.php';
@@ -33,4 +34,5 @@ abstract final class AppConstants {
   static const String keyMuted = 'settings_muted';
   static const String keyOnboardingSeen = 'settings_onboarding_seen';
   static const String keyCatboxUsername = 'catbox_username';
+  static const String keyCatboxSession = 'catbox_session';
 }

@@ -8,7 +8,6 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/features/albums/domain/albums_actions.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
-import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 
 class _FakeAlbumsActions implements AlbumsActions {
   String? title;
@@ -65,9 +64,7 @@ Future<void> _pump(
         albumFilesProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value([_file()]),
         ),
-        filesHistoryProvider.overrideWith(
-          (ref) => Stream<List<StoredFile>>.value(const []),
-        ),
+        accountVideosProvider.overrideWith((ref) async => const <StoredFile>[]),
         userhashProvider.overrideWith(
           (ref) async => hasUserhash ? 'hash' : null,
         ),

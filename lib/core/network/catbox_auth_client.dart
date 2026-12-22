@@ -1,16 +1,25 @@
 import 'package:dio/dio.dart';
 import 'package:meong/core/config/constants.dart';
+import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
+import 'package:meong/core/utils/file_category.dart';
+import 'package:meong/core/utils/file_validator.dart';
+import 'package:meong/core/utils/url_utils.dart';
 
 /// Akun catbox hasil login.
 class CatboxAccount {
-  const CatboxAccount({required this.username, required this.userhash});
+  const CatboxAccount({
+    required this.username,
+    required this.userhash,
+    required this.sessionCookie,
+  });
 
   final String username;
   final String userhash;
+  final String sessionCookie;
 }
 
-/// Login dan lupa password akun catbox.moe lewat HTTP resmi.
+/// Login, lupa password, dan daftar video akun catbox.moe lewat HTTP resmi.
 class CatboxAuthClient {
   Dio _newDio() {
     return Dio(
@@ -42,12 +51,14 @@ class CatboxAuthClient {
         ),
       );
       final cookie = _cookieHeader(loginResponse.headers['set-cookie']);
+      if (cookie == null) return null;
+      final headers = <String, String>{'cookie': cookie};
       final manage = await dio.get<String>(
         AppConstants.manageAccountUrl,
         options: Options(
           responseType: ResponseType.plain,
           followRedirects: true,
-          headers: cookie == null ? null : <String, String>{'cookie': cookie},
+          headers: headers,
           validateStatus: (status) => status != null && status < 500,
         ),
       );
@@ -60,9 +71,7 @@ class CatboxAuthClient {
           AppConstants.catboxBaseUrl,
           options: Options(
             responseType: ResponseType.plain,
-            headers: cookie == null
-                ? null
-                : <String, String>{'cookie': cookie},
+            headers: headers,
           ),
         );
         final match = RegExp(
@@ -74,7 +83,11 @@ class CatboxAuthClient {
       } catch (_) {
         // Nama dari input tetap dipakai jika halaman utama gagal dibaca.
       }
-      return CatboxAccount(username: name, userhash: hash);
+      return CatboxAccount(
+        username: name,
+        userhash: hash,
+        sessionCookie: cookie,
+      );
     } on DioException catch (error) {
       throw _dioFailure(error, FailureCode.loginFailed);
     } catch (_) {
@@ -113,6 +126,55 @@ class CatboxAuthClient {
     }
   }
 
+  Future<List<StoredFile>> fetchVideos(String sessionCookie) async {
+    final dio = _newDio();
+    try {
+      final headers = <String, String>{'cookie': sessionCookie};
+      final videos = <StoredFile>[];
+      final seen = <String>{};
+      var page = 1;
+      var maxPage = 1;
+      while (page <= maxPage && page <= 20) {
+        final url = page == 1
+            ? AppConstants.viewFilesUrl
+            : '${AppConstants.viewFilesUrl}?page=$page&sortby=oldest';
+        final response = await dio.get<String>(
+          url,
+          options: Options(
+            responseType: ResponseType.plain,
+            followRedirects: true,
+            headers: headers,
+            validateStatus: (status) => status != null && status < 500,
+          ),
+        );
+        final body = response.data ?? '';
+        if (_isLoginPage(body)) {
+          throw const Failure(FailureCode.sessionExpired);
+        }
+        final pageNumbers = RegExp(
+          r'view\.php\?page=(\d+)',
+        ).allMatches(body).map((m) => int.tryParse(m.group(1) ?? '') ?? 1);
+        for (final number in pageNumbers) {
+          if (number > maxPage) maxPage = number;
+        }
+        for (final video in _parseVideos(body)) {
+          if (seen.add(video.url)) videos.add(video);
+        }
+        if (page >= maxPage) break;
+        page++;
+      }
+      return videos;
+    } on Failure {
+      rethrow;
+    } on DioException catch (error) {
+      throw _dioFailure(error, FailureCode.server);
+    } catch (_) {
+      throw const Failure(FailureCode.unknown);
+    } finally {
+      dio.close();
+    }
+  }
+
   String? _cookieHeader(List<String>? setCookies) {
     if (setCookies == null || setCookies.isEmpty) return null;
     final values = setCookies
@@ -128,6 +190,77 @@ class CatboxAuthClient {
       caseSensitive: false,
     ).firstMatch(html);
     return match?.group(1)?.trim();
+  }
+
+  bool _isLoginPage(String html) {
+    return html.contains('dologin.php') || html.contains('User Login');
+  }
+
+  List<StoredFile> _parseVideos(String html) {
+    final result = <StoredFile>[];
+    final blocks = RegExp(
+      r"<div class='col-1-8'>([\s\S]*?)</div>",
+    ).allMatches(html);
+    for (final block in blocks) {
+      final content = block.group(1) ?? '';
+      if (!content.contains('<video')) continue;
+      final urlMatch =
+          RegExp(r"href='(https://files\.catbox\.moe/[^']+)'").firstMatch(
+            content,
+          ) ??
+          RegExp(r'href="(https://files\.catbox\.moe/[^"]+)"').firstMatch(
+            content,
+          );
+      final url = urlMatch?.group(1);
+      if (url == null) continue;
+      final nameMatch =
+          RegExp(r"value='([^']+)'").firstMatch(content) ??
+          RegExp(r'value="([^"]+)"').firstMatch(content);
+      final fileName =
+          nameMatch?.group(1)?.trim() ??
+          UrlUtils.fileNameFromUrl(url) ??
+          'video';
+      if (FileValidator.categoryFor(fileName) != FileCategory.video) continue;
+      final paragraphs = RegExp(
+        r'<p>\s*([^<]*?)\s*</p>',
+      ).allMatches(content).map((m) => (m.group(1) ?? '').trim()).toList();
+      final createdAt = paragraphs.isNotEmpty
+          ? DateTime.tryParse(paragraphs.first.replaceFirst(' ', 'T'))
+          : null;
+      final sizeBytes = paragraphs.length > 1
+          ? _parseSize(paragraphs[1])
+          : 0;
+      result.add(
+        StoredFile(
+          id: 0,
+          url: url,
+          name: fileName,
+          fileName: fileName,
+          sizeBytes: sizeBytes,
+          category: FileCategory.video,
+          createdAt: createdAt ?? DateTime.now(),
+        ),
+      );
+    }
+    return result;
+  }
+
+  int _parseSize(String text) {
+    final match = RegExp(
+      r'([\d.,]+)\s*(B|KB|MB|GB|TB)',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (match == null) return 0;
+    final value = double.tryParse(match.group(1)!.replaceAll(',', '')) ?? 0;
+    final unit = match.group(2)!.toUpperCase();
+    final multiplier = switch (unit) {
+      'KB' => 1024,
+      'MB' => 1024 * 1024,
+      'GB' => 1024 * 1024 * 1024,
+      'TB' => 1024 * 1024 * 1024 * 1024,
+      _ => 1,
+    };
+    return (value * multiplier).round();
   }
 
   Failure _dioFailure(DioException error, FailureCode fallback) {

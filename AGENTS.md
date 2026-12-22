@@ -84,8 +84,10 @@ Userhash tidak boleh dicatat ke log.
 Alur akun (tanpa API resmi):
 - Login: `POST user/dologin.php` (`username`, `password`), simpan cookie sesi
   sementara, buka `user/manage.php`, ambil userhash dari teks
-  `Your userhash is:`, lalu simpan userhash di secure storage dan username
-  saja untuk tampilan. Password tidak pernah disimpan.
+  `Your userhash is:`, lalu simpan userhash + cookie sesi di secure storage
+  dan username saja untuk tampilan. Password tidak pernah disimpan.
+- Daftar video akun: `GET user/view.php` dengan cookie sesi; hanya entri video
+  yang diparsi dan ditampilkan di halaman File.
 - Lupa password: `POST user/reset_password.php` dengan `email`.
 - Pendaftaran baru memakai reCAPTCHA di halaman resmi `user/register.php`;
   aplikasi membuka halaman resmi tersebut, bukan mengirim form langsung.
@@ -96,7 +98,7 @@ Alur akun (tanpa API resmi):
 - Riwayat lokal memakai drift dan mendukung ekspor/impor JSON.
 - Galeri memakai `image_picker` (Android Photo Picker); File memakai
   `file_picker`.
-- Media di grid/detail memakai URL asli, cache gambar, dan durasi video/audio.
+- Halaman File menampilkan hanya video dari akun catbox yang login, diambil dari `user/view.php` dengan cookie sesi tersimpan; media memakai URL asli, cache, dan durasi.
 
 ## Stack
 Riverpod, Dio, drift, file_picker, image_picker, flutter_secure_storage,
