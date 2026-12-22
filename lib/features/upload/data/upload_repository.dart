@@ -1,4 +1,6 @@
 import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/database/stored_file.dart';
@@ -42,7 +44,7 @@ class _PickedUpload {
 
   final String name;
   final Future<int> Function() length;
-  final Future<List<int>> Function() readBytes;
+  final Future<Uint8List> Function() readBytes;
   final Stream<List<int>> Function() openRead;
 }
 
