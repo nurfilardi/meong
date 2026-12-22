@@ -150,7 +150,7 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
           ),
         ),
       );
-      ref.invalidate(accountVideosProvider);
+      ref.invalidate(accountFilesProvider);
       Navigator.of(context).pop();
     } on Failure catch (failure) {
       if (!mounted) return;

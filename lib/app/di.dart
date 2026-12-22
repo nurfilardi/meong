@@ -96,15 +96,15 @@ final authSessionProvider = FutureProvider<AuthSession?>((ref) async {
   return ref.watch(authRepositoryProvider).restore();
 });
 
-/// Daftar video milik akun catbox yang sedang login (dari halaman view.php).
-final accountVideosProvider = FutureProvider<List<StoredFile>>((ref) async {
+/// Daftar file milik akun catbox yang sedang login (dari halaman view.php).
+final accountFilesProvider = FutureProvider<List<StoredFile>>((ref) async {
   final session = await ref.watch(authSessionProvider.future);
   if (session == null) return const <StoredFile>[];
   final cookie = (await ref.watch(secureStorageProvider).readCatboxSession())
           ?.trim() ??
       '';
   if (cookie.isEmpty) throw const Failure(FailureCode.sessionExpired);
-  return ref.watch(catboxAuthClientProvider).fetchVideos(cookie);
+  return ref.watch(catboxAuthClientProvider).fetchFiles(cookie);
 });
 
 /// Menandai sambutan sudah selesai tanpa perlu navigasi manual.

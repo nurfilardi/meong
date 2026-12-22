@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          accountVideosProvider.overrideWith((ref) async => const []),
+          accountFilesProvider.overrideWith((ref) async => const []),
           albumsProvider.overrideWith(
             (ref) => Stream<List<Album>>.value(const []),
           ),
@@ -23,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Meong'), findsOneWidget);
-    expect(find.text('No videos yet'), findsOneWidget);
+    expect(find.text('No files yet'), findsOneWidget);
   });
 
   testWidgets('menampilkan file dari riwayat', (tester) async {
@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          accountVideosProvider.overrideWith((ref) async => files),
+          accountFilesProvider.overrideWith((ref) async => files),
           albumsProvider.overrideWith(
             (ref) => Stream<List<Album>>.value(const []),
           ),

@@ -45,7 +45,7 @@ Future<void> _pumpFirstRun(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
-        accountVideosProvider.overrideWith((ref) async => const <StoredFile>[]),
+        accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const <Album>[]),
         ),
@@ -90,6 +90,6 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(prefs.seen, isTrue);
-    expect(find.text('No videos yet'), findsOneWidget);
+    expect(find.text('No files yet'), findsOneWidget);
   });
 }

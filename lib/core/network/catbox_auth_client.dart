@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/core/utils/file_validator.dart';
 import 'package:meong/core/utils/url_utils.dart';
 
@@ -19,7 +18,7 @@ class CatboxAccount {
   final String sessionCookie;
 }
 
-/// Login, lupa password, dan daftar video akun catbox.moe lewat HTTP resmi.
+/// Login, lupa password, dan daftar file akun catbox.moe lewat HTTP resmi.
 class CatboxAuthClient {
   Dio _newDio() {
     return Dio(
@@ -126,11 +125,11 @@ class CatboxAuthClient {
     }
   }
 
-  Future<List<StoredFile>> fetchVideos(String sessionCookie) async {
+  Future<List<StoredFile>> fetchFiles(String sessionCookie) async {
     final dio = _newDio();
     try {
       final headers = <String, String>{'cookie': sessionCookie};
-      final videos = <StoredFile>[];
+      final files = <StoredFile>[];
       final seen = <String>{};
       var page = 1;
       var maxPage = 1;
@@ -157,13 +156,13 @@ class CatboxAuthClient {
         for (final number in pageNumbers) {
           if (number > maxPage) maxPage = number;
         }
-        for (final video in _parseVideos(body)) {
-          if (seen.add(video.url)) videos.add(video);
+        for (final file in _parseFiles(body)) {
+          if (seen.add(file.url)) files.add(file);
         }
         if (page >= maxPage) break;
         page++;
       }
-      return videos;
+      return files;
     } on Failure {
       rethrow;
     } on DioException catch (error) {
@@ -196,14 +195,13 @@ class CatboxAuthClient {
     return html.contains('dologin.php') || html.contains('User Login');
   }
 
-  List<StoredFile> _parseVideos(String html) {
+  List<StoredFile> _parseFiles(String html) {
     final result = <StoredFile>[];
     final blocks = RegExp(
-      r"<div class='col-1-8'>([\s\S]*?)</div>",
+      r"""<div[^>]*class=['"]col-1-8['"][^>]*>([\s\S]*?)</div>""",
     ).allMatches(html);
     for (final block in blocks) {
       final content = block.group(1) ?? '';
-      if (!content.contains('<video')) continue;
       final urlMatch =
           RegExp(r"href='(https://files\.catbox\.moe/[^']+)'").firstMatch(
             content,
@@ -219,8 +217,8 @@ class CatboxAuthClient {
       final fileName =
           nameMatch?.group(1)?.trim() ??
           UrlUtils.fileNameFromUrl(url) ??
-          'video';
-      if (FileValidator.categoryFor(fileName) != FileCategory.video) continue;
+          'file';
+      if (fileName.isEmpty || FileValidator.isBlocked(fileName)) continue;
       final paragraphs = RegExp(
         r'<p>\s*([^<]*?)\s*</p>',
       ).allMatches(content).map((m) => (m.group(1) ?? '').trim()).toList();
@@ -237,7 +235,7 @@ class CatboxAuthClient {
           name: fileName,
           fileName: fileName,
           sizeBytes: sizeBytes,
-          category: FileCategory.video,
+          category: FileValidator.categoryFor(fileName),
           createdAt: createdAt ?? DateTime.now(),
         ),
       );

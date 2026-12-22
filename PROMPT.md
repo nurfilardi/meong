@@ -18,8 +18,8 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
    sambutan interaktif: ketuk kerdus, kucing muncul dan mata mengikuti
    sentuhan, seret file ke kerdus, konfeti, dan SFX. Sambutan tidak dapat
    dilewati.
-3. **File** — menampilkan hanya video milik akun catbox yang sedang login
-   (dari `user/view.php`), grid masonry sesuai rasio video, durasi, nama file,
+3. **File** — menampilkan semua file milik akun catbox yang sedang login
+   (dari `user/view.php`), grid masonry sesuai rasio media, durasi, nama file,
    dan tombol download di detail.
 4. **Upload** — sumber Galeri (foto + video melalui Android Photo Picker),
    File, atau URL; progress upload; salin link. Video yang diupload muncul di

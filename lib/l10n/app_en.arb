@@ -18,8 +18,8 @@
       }
     }
   },
-  "filesEmptyTitle": "No videos yet",
-  "filesEmptyBody": "Upload a video to see it in this account.",
+  "filesEmptyTitle": "No files yet",
+  "filesEmptyBody": "Upload a file to see it in this account.",
   "retry": "Try again",
   "sizeUnknown": "—",
   "onboardingTapBox": "Tap the box",

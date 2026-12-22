@@ -64,7 +64,7 @@ Future<void> _pump(
         albumFilesProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value([_file()]),
         ),
-        accountVideosProvider.overrideWith((ref) async => const <StoredFile>[]),
+        accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
         userhashProvider.overrideWith(
           (ref) async => hasUserhash ? 'hash' : null,
         ),

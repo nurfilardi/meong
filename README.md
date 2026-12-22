@@ -17,13 +17,14 @@ sambutan pertama.
 
 - Upload dari **Galeri** (foto + video lewat Android Photo Picker), **File**,
   atau **URL**, lengkap dengan progress upload.
-- Halaman utama menampilkan **hanya video milik akun catbox yang sedang
+- Halaman utama menampilkan **semua file milik akun catbox yang sedang
   login**, diambil dari halaman `user/view.php` akun tersebut.
 - Riwayat upload lokal berbasis SQLite/drift, bisa diekspor dan diimpor JSON.
-- Grid masonry bergaya Pinterest sesuai rasio asli video, dengan cache
+- Grid masonry bergaya Pinterest sesuai rasio asli foto/video, dengan cache
   gambar disk/memori, placeholder stabil, dan fade-in halus.
-- Video tampil langsung dari URL dan bisa diputar di dalam aplikasi dengan
-  durasi; detail tetap mendukung salin link, download, share, dan hapus.
+- Foto dan video tampil langsung dari URL; video/audio bisa diputar dengan
+  durasi; audio memakai artwork bawaan; file lain menampilkan nama/ekstensi.
+  Detail mendukung salin link, download, share, dan hapus.
 - Tombol **Download** untuk semua jenis file di halaman detail.
 - Detail file: salin link, bagikan, hapus remote/lokal.
 - Album catbox yang tercatat di riwayat lokal.

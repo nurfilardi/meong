@@ -88,7 +88,7 @@ Future<void> _pump(
           ),
         ),
         userhashProvider.overrideWith((ref) async => 'secret123'),
-        accountVideosProvider.overrideWith((ref) async => const <StoredFile>[]),
+        accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const []),
         ),

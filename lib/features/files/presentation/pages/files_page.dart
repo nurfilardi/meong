@@ -24,7 +24,7 @@ class FilesPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final filesAsync = ref.watch(accountVideosProvider);
+    final filesAsync = ref.watch(accountFilesProvider);
     final files = filesAsync.value ?? const <StoredFile>[];
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -71,7 +71,7 @@ class FilesPage extends ConsumerWidget {
                   message: error is Failure
                       ? error.message(l10n)
                       : l10n.errorUnknown,
-                  onRetry: () => ref.invalidate(accountVideosProvider),
+                  onRetry: () => ref.invalidate(accountFilesProvider),
                 ),
                 data: (items) {
                   if (items.isEmpty) {
@@ -81,7 +81,7 @@ class FilesPage extends ConsumerWidget {
                   }
                   return RefreshIndicator(
                     onRefresh: () async =>
-                        ref.invalidate(accountVideosProvider),
+                        ref.invalidate(accountFilesProvider),
                     child: MasonryGridView.count(
                       padding: const EdgeInsets.only(
                         bottom: AppSpacing.bottomClearance,

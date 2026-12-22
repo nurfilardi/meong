@@ -98,7 +98,7 @@ Alur akun (tanpa API resmi):
 - Riwayat lokal memakai drift dan mendukung ekspor/impor JSON.
 - Galeri memakai `image_picker` (Android Photo Picker); File memakai
   `file_picker`.
-- Halaman File menampilkan hanya video dari akun catbox yang login, diambil dari `user/view.php` dengan cookie sesi tersimpan; media memakai URL asli, cache, dan durasi.
+- Halaman File menampilkan semua file dari akun catbox yang login, diambil dari `user/view.php` dengan cookie sesi tersimpan; media memakai URL asli, cache, dan durasi.
 
 ## Stack
 Riverpod, Dio, drift, file_picker, image_picker, flutter_secure_storage,

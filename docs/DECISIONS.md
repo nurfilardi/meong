@@ -54,3 +54,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Bypass reCAPTCHA pendaftaran tidak ditanam di aplikasi | Repo publik yang ditemukan (mis. GoogleRecaptchaBypass) membutuhkan Chromium + Python + ffmpeg; tidak portabel ke Flutter Android tanpa WebView/backend, dan pendaftaran resmi tetap lewat browser. |
 | 2026-12-22 | Halaman File hanya menampilkan video milik akun catbox yang login dari `user/view.php` | Opsi 3 dipilih: cookie sesi disimpan di secure storage, HTML diparsi per halaman, entri non-video diabaikan. |
 | 2026-12-22 | Filter Semua/Foto/Video/Lain dan `filesHistoryProvider` dihapus | Halaman utama khusus video akun; riwayat lokal tetap dipakai untuk album dan cadangan. |
+| 2026-12-22 | Halaman File menampilkan semua file akun catbox yang login dari `user/view.php`, bukan hanya video | Entri dipetakan ke kategori lewat ekstensi; file yang diblokir aplikasi diabaikan. |

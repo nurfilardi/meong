@@ -56,7 +56,7 @@ Future<void> _pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        accountVideosProvider.overrideWith((ref) async => <StoredFile>[_file]),
+        accountFilesProvider.overrideWith((ref) async => <StoredFile>[_file]),
         filesActionsProvider.overrideWithValue(actions),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const []),

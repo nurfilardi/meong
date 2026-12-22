@@ -66,7 +66,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       if (!mounted) return;
       ref.invalidate(authSessionProvider);
       ref.invalidate(userhashProvider);
-      ref.invalidate(accountVideosProvider);
+      ref.invalidate(accountFilesProvider);
     } on Failure catch (failure) {
       if (!mounted) return;
       setState(() {

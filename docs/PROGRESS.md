@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51105642205 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51112312576 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -31,3 +31,6 @@ redirect 302 menjadi error login.
 Build 6: halaman File mengambil daftar video dari user/view.php akun catbox
 yang sedang login, hanya video yang ditampilkan; filter lama dihapus; cookie
 sesi disimpan aman; upload/delete/share menyegarkan daftar video.
+
+Build 7: halaman File menampilkan semua file akun catbox yang login (foto,
+video, audio, file lain) dari user/view.php, bukan hanya video.
