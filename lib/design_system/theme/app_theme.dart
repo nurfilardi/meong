@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/design_system/theme/smooth_page_transitions.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/typography.dart';
@@ -75,6 +76,12 @@ abstract final class AppTheme {
         cursorColor: palette.accent,
         selectionColor: palette.accent.withValues(alpha: 0.25),
         selectionHandleColor: palette.accent,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: SmoothPageTransitionsBuilder(),
+          TargetPlatform.iOS: SmoothPageTransitionsBuilder(),
+        },
       ),
       visualDensity: VisualDensity.standard,
     );

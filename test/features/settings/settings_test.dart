@@ -4,13 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/app.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/config/app_info.dart';
+import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
-import 'package:meong/features/settings/domain/account_actions.dart';
+import 'package:meong/features/settings/domain/settings_actions.dart';
 
 class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
@@ -45,11 +47,12 @@ class _FakeSfx extends SfxPlayer {
   }
 }
 
-class _FakeAccountActions implements AccountActions {
+class _FakeSettingsActions implements SettingsActions {
   String? saved;
   String? cleared;
   bool exportResult = true;
   int? importResult = 2;
+  final opened = <String>[];
 
   @override
   Future<void> saveUserhash(String value) async {
@@ -66,20 +69,33 @@ class _FakeAccountActions implements AccountActions {
 
   @override
   Future<int?> importBackup() async => importResult;
+
+  @override
+  Future<bool> openLink(String url) async {
+    opened.add(url);
+    return true;
+  }
 }
 
 Future<void> _pump(
   WidgetTester tester, {
   required _FakePrefs prefs,
   required _FakeSfx sfx,
-  required _FakeAccountActions actions,
+  required _FakeSettingsActions actions,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
-        accountActionsProvider.overrideWithValue(actions),
+        settingsActionsProvider.overrideWithValue(actions),
+        appInfoProvider.overrideWith(
+          (ref) async => const AppInfo(
+            packageName: AppConstants.packageName,
+            version: AppConstants.appVersion,
+            buildNumber: '3',
+          ),
+        ),
         userhashProvider.overrideWith((ref) async => 'secret123'),
         filesHistoryProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value(const []),
@@ -92,7 +108,7 @@ Future<void> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byIcon(Icons.person_outline_rounded));
+  await tester.tap(find.byIcon(Icons.settings_rounded));
   await tester.pumpAndSettle();
 }
 
@@ -100,16 +116,16 @@ void main() {
   testWidgets('tema gelap, mute, userhash, dan cadangan', (tester) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
-    final actions = _FakeAccountActions();
+    final actions = _FakeSettingsActions();
     await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
 
-    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
 
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(prefs.theme, 'dark');
     expect(
-      Theme.of(tester.element(find.text('Account'))).brightness,
+      Theme.of(tester.element(find.text('Settings'))).brightness,
       Brightness.dark,
     );
 
@@ -146,12 +162,12 @@ void main() {
   ) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
-    final actions = _FakeAccountActions();
+    final actions = _FakeSettingsActions();
     await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
 
     await tester.tap(find.text('Replay welcome'));
     await tester.pumpAndSettle();
-    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
     expect(find.text('Tap the box'), findsOneWidget);
   });
 }

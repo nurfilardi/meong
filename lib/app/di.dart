@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/theme_mode_codec.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/config/app_info.dart';
+import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/config/env.dart';
 import 'package:meong/core/database/albums_repository.dart';
 import 'package:meong/core/database/app_database.dart';
@@ -19,11 +21,12 @@ import 'package:meong/features/albums/data/albums_actions_repository.dart';
 import 'package:meong/features/albums/domain/albums_actions.dart';
 import 'package:meong/features/files/data/files_actions_repository.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
-import 'package:meong/features/settings/data/account_actions_repository.dart';
-import 'package:meong/features/settings/domain/account_actions.dart';
+import 'package:meong/features/settings/data/settings_actions_repository.dart';
+import 'package:meong/features/settings/domain/settings_actions.dart';
 import 'package:meong/features/share/data/share_upload_repository_impl.dart';
 import 'package:meong/features/share/domain/share_upload_repository.dart';
 import 'package:meong/features/upload/data/upload_repository.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// Lingkungan aktif; di-override di bootstrap.
 final appEnvProvider = Provider<AppEnv>((ref) => AppEnv.prod);
@@ -101,11 +104,28 @@ final albumsActionsProvider = Provider<AlbumsActions>((ref) {
   );
 });
 
-final accountActionsProvider = Provider<AccountActions>((ref) {
-  return AccountActionsRepository(
+final settingsActionsProvider = Provider<SettingsActions>((ref) {
+  return SettingsActionsRepository(
     ref.watch(secureStorageProvider),
     ref.watch(filesRepositoryProvider),
   );
+});
+
+final appInfoProvider = FutureProvider<AppInfo>((ref) async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return AppInfo(
+      packageName: info.packageName,
+      version: info.version,
+      buildNumber: info.buildNumber,
+    );
+  } catch (_) {
+    return const AppInfo(
+      packageName: AppConstants.packageName,
+      version: AppConstants.appVersion,
+      buildNumber: '',
+    );
+  }
 });
 
 final shareUploadRepositoryProvider = Provider<ShareUploadRepository>((ref) {

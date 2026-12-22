@@ -1,5 +1,5 @@
-/// Aksi akun: userhash dan cadangan JSON.
-abstract interface class AccountActions {
+/// Aksi pengaturan: userhash, cadangan JSON, dan tautan.
+abstract interface class SettingsActions {
   Future<void> saveUserhash(String value);
 
   Future<void> clearUserhash();
@@ -9,4 +9,7 @@ abstract interface class AccountActions {
 
   /// Mengembalikan jumlah file yang diimpor, atau null jika dibatalkan.
   Future<int?> importBackup();
+
+  /// Membuka tautan eksternal; false jika gagal.
+  Future<bool> openLink(String url);
 }

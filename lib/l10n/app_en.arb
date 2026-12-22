@@ -8,7 +8,7 @@
   "greetingNight": "Good night",
   "navFiles": "Files",
   "navAlbums": "Albums",
-  "navAccount": "Account",
+  "navSettings": "Settings",
   "filterAll": "All",
   "filterPhotos": "Photos",
   "filterVideos": "Videos",
@@ -27,8 +27,8 @@
   "filesNoMatch": "No files match this filter.",
   "retry": "Try again",
   "sizeUnknown": "—",
-  "onboardingSkip": "Skip",
   "onboardingTapBox": "Tap the box",
+  "onboardingContinue": "Continue",
   "onboardingAskUserhash": "Paste your catbox userhash (optional)",
   "onboardingUserhashHint": "catbox userhash",
   "onboardingMeow": "Meow!",
@@ -82,7 +82,7 @@
   "albumsTitle": "Albums",
   "albumsEmptyTitle": "No albums yet",
   "albumsEmptyBody": "Create an album from your uploaded files.",
-  "settingsTitle": "Account",
+  "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
@@ -106,6 +106,33 @@
   "settingsImport": "Import JSON",
   "settingsExportDone": "Backup saved.",
   "settingsImportDone": "{count, plural, =0{No files imported.} =1{1 file imported.} other{{count} files imported.}}",
+  "aboutTitle": "About app",
+  "aboutVersion": "Version {version} ({build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPackage": "Package {package}",
+  "@aboutPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDeveloper": "Developer",
+  "aboutDeveloperName": "Nurfil Ardi",
+  "aboutRepository": "GitHub repository",
+  "aboutDonate": "Support on Trakteer",
+  "aboutTelegram": "Telegram @filzdev",
+  "aboutLicense": "MIT License",
+  "aboutOpenFailed": "Could not open the link.",
   "albumCount": "{count, plural, =0{0 albums} =1{1 album} other{{count} albums}}",
   "albumNew": "New album",
   "albumCreateTitle": "Create album",
@@ -113,7 +140,7 @@
   "albumDescHint": "Description (optional)",
   "albumPickFiles": "Choose files",
   "albumNoFiles": "Upload some files first, then create an album.",
-  "albumNeedUserhash": "Set your catbox userhash in Account to create albums.",
+  "albumNeedUserhash": "Set your catbox userhash in Settings to create albums.",
   "albumTitleRequired": "Album title is required.",
   "albumFilesRequired": "Choose at least one file.",
   "albumCreate": "Create",
@@ -138,7 +165,7 @@
   "errorFileReadFailed": "Could not read the file.",
   "errorInvalidUrl": "Enter a valid http(s) URL.",
   "errorNotFound": "Not found.",
-  "errorUnauthorized": "Your userhash is missing or invalid.",
+  "errorUnauthorized": "Catbox userhash is missing or invalid. Check Settings.",
   "errorInvalidBackup": "The backup file is not valid.",
   "errorStorage": "Could not access local storage.",
   "errorUnknown": "Something went wrong. Please try again."

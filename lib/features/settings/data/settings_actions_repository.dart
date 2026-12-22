@@ -5,11 +5,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/storage/secure_storage.dart';
-import 'package:meong/features/settings/domain/account_actions.dart';
+import 'package:meong/features/settings/domain/settings_actions.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Implementasi aksi akun dengan secure storage, file picker, dan JSON.
-class AccountActionsRepository implements AccountActions {
-  AccountActionsRepository(this._storage, this._files);
+/// Implementasi aksi pengaturan dengan storage, file picker, JSON, dan tautan.
+class SettingsActionsRepository implements SettingsActions {
+  SettingsActionsRepository(this._storage, this._files);
 
   final SecureStorage _storage;
   final FilesRepository _files;
@@ -64,6 +65,17 @@ class AccountActionsRepository implements AccountActions {
       throw const Failure(FailureCode.invalidBackup);
     } catch (_) {
       throw const Failure(FailureCode.storage);
+    }
+  }
+
+  @override
+  Future<bool> openLink(String url) async {
+    try {
+      final uri = Uri.tryParse(url);
+      if (uri == null) return false;
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
     }
   }
 }

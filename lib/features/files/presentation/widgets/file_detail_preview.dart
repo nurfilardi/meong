@@ -31,6 +31,7 @@ class FileDetailPreview extends StatelessWidget {
             initialAspectRatio: 1,
             minAspectRatio: 0.6,
             maxAspectRatio: 1.9,
+            cacheWidth: 1600,
           ),
         ),
       ),
@@ -40,7 +41,6 @@ class FileDetailPreview extends StatelessWidget {
       ),
       FileVisualKind.audio => FileDetailAudio(
         url: file.url,
-        name: file.name,
         extension: file.extension,
         onDuration: onDuration,
       ),

@@ -32,8 +32,6 @@ class OnboardingUserhashField extends StatelessWidget {
       child: TextField(
         controller: controller,
         focusNode: focusNode,
-        maxLength: 64,
-        obscureText: true,
         enableSuggestions: false,
         textAlign: TextAlign.center,
         textInputAction: TextInputAction.done,

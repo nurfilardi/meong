@@ -13,13 +13,11 @@ class FileDetailAudio extends StatefulWidget {
   const FileDetailAudio({
     super.key,
     required this.url,
-    required this.name,
     this.extension,
     this.onDuration,
   });
 
   final String url;
-  final String name;
   final String? extension;
   final ValueChanged<Duration>? onDuration;
 

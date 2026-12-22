@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/design_system/components/cat_box.dart';
+import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:meong/features/onboarding/presentation/widgets/cat_box.dart';
 import 'package:meong/features/onboarding/presentation/widgets/confetti_overlay.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
 import 'package:meong/features/onboarding/presentation/widgets/onboarding_userhash_field.dart';
@@ -24,7 +25,6 @@ class OnboardingView extends StatelessWidget {
     required this.userhashController,
     required this.userhashFocus,
     required this.confetti,
-    required this.onSkip,
     required this.onOpenBox,
     required this.onTrackEyes,
     required this.onUserhashSubmitted,
@@ -44,7 +44,6 @@ class OnboardingView extends StatelessWidget {
   final TextEditingController userhashController;
   final FocusNode userhashFocus;
   final Animation<double> confetti;
-  final VoidCallback onSkip;
   final VoidCallback onOpenBox;
   final void Function(PointerEvent event) onTrackEyes;
   final VoidCallback onUserhashSubmitted;
@@ -62,12 +61,26 @@ class OnboardingView extends StatelessWidget {
 
   Widget _buildFoot(AppLocalizations l10n) {
     return switch (step) {
-      0 => const SizedBox.shrink(),
-      1 => OnboardingUserhashField(
-        controller: userhashController,
-        focusNode: userhashFocus,
-        hint: l10n.onboardingUserhashHint,
-        onSubmitted: onUserhashSubmitted,
+      0 => const SizedBox.shrink(key: ValueKey('foot-0')),
+      1 => Column(
+        key: const ValueKey('foot-1'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OnboardingUserhashField(
+            controller: userhashController,
+            focusNode: userhashFocus,
+            hint: l10n.onboardingUserhashHint,
+            onSubmitted: onUserhashSubmitted,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: 300,
+            child: MButton(
+              label: l10n.onboardingContinue,
+              onPressed: onUserhashSubmitted,
+            ),
+          ),
+        ],
       ),
       _ => DragFileCard(
         key: fileKey,
@@ -145,7 +158,25 @@ class OnboardingView extends StatelessWidget {
                     ),
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 64),
-                      child: Center(child: _buildFoot(l10n)),
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: AppMotion.normal,
+                          switchInCurve: AppMotion.standard,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.08),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: _buildFoot(l10n),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Row(
@@ -172,22 +203,6 @@ class OnboardingView extends StatelessWidget {
                       ],
                     ),
                   ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: TextButton(
-                    onPressed: onSkip,
-                    style: TextButton.styleFrom(
-                      foregroundColor: palette.mute,
-                    ),
-                    child: Text(l10n.onboardingSkip),
-                  ),
                 ),
               ),
             ),

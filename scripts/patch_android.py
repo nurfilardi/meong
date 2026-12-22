@@ -26,6 +26,9 @@ PROGUARD_CONTENT = """# Aturan R8 untuk Meong.
 -keep class io.flutter.plugins.** { *; }
 -keep class xyz.luan.audioplayers.** { *; }
 -keep class io.flutter.plugins.videoplayer.** { *; }
+-keep class io.flutter.plugins.imagepicker.** { *; }
+-keep class io.flutter.plugins.urllauncher.** { *; }
+-keep class dev.fluttercommunity.plus.packageinfo.** { *; }
 -keep class com.mr.flutter.plugin.filepicker.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
 -keep class dev.fluttercommunity.plus.share.** { *; }
@@ -104,6 +107,19 @@ def patch_manifest() -> None:
             end = text.find('/>', pos)
             if end != -1:
                 text = text[: end + 2] + permissions + text[end + 2 :]
+
+    if "android.intent.action.VIEW" not in text:
+        queries = (
+            '\n    <queries>\n'
+            '        <intent>\n'
+            '            <action android:name="android.intent.action.VIEW"/>\n'
+            '            <data android:scheme="https"/>\n'
+            '        </intent>\n'
+            '    </queries>\n'
+        )
+        close = text.rfind("</manifest>")
+        if close != -1:
+            text = text[:close] + queries + text[close:]
 
     if "android.intent.action.SEND" not in text:
         close = text.find("</activity>")

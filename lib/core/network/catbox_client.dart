@@ -137,7 +137,11 @@ class CatboxClient {
     if (text.contains('not allowed') || text.contains('filetype')) {
       return FailureCode.fileTypeNotAllowed;
     }
-    if (text.contains('userhash') || text.contains('hash')) {
+    if (text.contains('userhash') ||
+        text.contains('hash') ||
+        text.contains('not signed in') ||
+        text.contains("doesn't have a user") ||
+        text.contains('invalid user')) {
       return FailureCode.unauthorized;
     }
     if (text.contains('not found') || text.contains('404')) {

@@ -109,7 +109,7 @@ void main() {
     await tester.tap(find.text('New album'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Set your catbox userhash in Account to create albums.'),
+      find.text('Set your catbox userhash in Settings to create albums.'),
       findsOneWidget,
     );
   });

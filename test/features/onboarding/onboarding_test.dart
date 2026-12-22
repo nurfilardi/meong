@@ -10,7 +10,7 @@ import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
-import 'package:meong/features/onboarding/presentation/widgets/cat_box.dart';
+import 'package:meong/design_system/components/cat_box.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
 
 class _FakePrefs extends AppPreferences {
@@ -75,22 +75,14 @@ Future<void> _pumpFirstRun(
 }
 
 void main() {
-  testWidgets('lewati sambutan menandai selesai dan membuka halaman file', (
-    tester,
-  ) async {
+  testWidgets('sambutan tidak bisa dilewati', (tester) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
     await _pumpFirstRun(tester, prefs, sfx);
 
-    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
     expect(find.text('Tap the box'), findsOneWidget);
     expect(sfx.played, isEmpty);
-
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
-
-    expect(prefs.seen, isTrue);
-    expect(find.text('No files yet'), findsOneWidget);
   });
 
   testWidgets('alur lengkap: buka kotak, isi userhash, seret file, konfeti', (
@@ -109,7 +101,7 @@ void main() {
     expect(sfx.played, containsAll(<Sfx>[Sfx.open, Sfx.pop]));
 
     await tester.enterText(find.byType(TextField), 'hash123');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Hi!'), findsOneWidget);
     expect(storage.userhash, 'hash123');

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/app/router.dart';
+import 'package:meong/app/splash_gate.dart';
 import 'package:meong/design_system/theme/dark_theme.dart';
 import 'package:meong/design_system/theme/light_theme.dart';
 import 'package:meong/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -13,16 +14,21 @@ class MeongApp extends ConsumerWidget {
     super.key,
     this.showOnboarding = false,
     this.listenForShares = false,
+    this.showSplash = false,
   });
 
   final bool showOnboarding;
   final bool listenForShares;
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     const router = AppRouter();
     final Widget home = showOnboarding ? const OnboardingPage() : router;
+    final Widget content = listenForShares && !showOnboarding
+        ? ShareIntentListener(child: router)
+        : home;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -32,9 +38,7 @@ class MeongApp extends ConsumerWidget {
       themeMode: themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: listenForShares && !showOnboarding
-          ? const ShareIntentListener(child: router)
-          : home,
+      home: showSplash ? SplashGate(child: content) : content,
     );
   }
 }

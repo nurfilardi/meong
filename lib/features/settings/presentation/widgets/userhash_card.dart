@@ -44,7 +44,7 @@ class _UserhashCardState extends ConsumerState<UserhashCard> {
       _error = null;
     });
     try {
-      await ref.read(accountActionsProvider).saveUserhash(value);
+      await ref.read(settingsActionsProvider).saveUserhash(value);
       if (!mounted) return;
       ref.invalidate(userhashProvider);
       _controller.text = value;
@@ -86,7 +86,7 @@ class _UserhashCardState extends ConsumerState<UserhashCard> {
       _error = null;
     });
     try {
-      await ref.read(accountActionsProvider).clearUserhash();
+      await ref.read(settingsActionsProvider).clearUserhash();
       if (!mounted) return;
       ref.invalidate(userhashProvider);
       _controller.clear();

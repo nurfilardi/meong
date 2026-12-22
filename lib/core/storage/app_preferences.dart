@@ -1,7 +1,7 @@
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 
-/// Preferensi lokal: sambutan, nama, mute, dan tema.
+/// Preferensi lokal: sambutan, mute, dan tema.
 /// Error secure storage tidak boleh membuat aplikasi crash.
 class AppPreferences {
   AppPreferences(this._storage);
@@ -25,28 +25,6 @@ class AppPreferences {
       );
     } catch (_) {
       // Preferensi gagal disimpan: aplikasi tetap berjalan.
-    }
-  }
-
-  Future<String> userName() async {
-    try {
-      return (await _storage.readString(AppConstants.keyUserName))?.trim() ??
-          '';
-    } catch (_) {
-      return '';
-    }
-  }
-
-  Future<void> setUserName(String value) async {
-    try {
-      final trimmed = value.trim();
-      if (trimmed.isEmpty) {
-        await _storage.remove(AppConstants.keyUserName);
-      } else {
-        await _storage.writeString(AppConstants.keyUserName, trimmed);
-      }
-    } catch (_) {
-      // Abaikan; nama hanya pelengkap sapaan.
     }
   }
 

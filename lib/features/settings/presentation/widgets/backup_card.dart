@@ -83,7 +83,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                       ? null
                       : () => _run(() async {
                           final saved = await ref
-                              .read(accountActionsProvider)
+                              .read(settingsActionsProvider)
                               .exportBackup();
                           return saved ? l10n.settingsExportDone : null;
                         }),
@@ -99,7 +99,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                       ? null
                       : () => _run(() async {
                           final count = await ref
-                              .read(accountActionsProvider)
+                              .read(settingsActionsProvider)
                               .importBackup();
                           if (count == null) return null;
                           return l10n.settingsImportDone(count);

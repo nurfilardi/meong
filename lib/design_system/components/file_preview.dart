@@ -92,6 +92,7 @@ class _FilePreviewState extends State<FilePreview> {
         initialAspectRatio: 0.75,
         minAspectRatio: 0.55,
         maxAspectRatio: 1.9,
+        cacheWidth: 900,
       ),
       FileVisualKind.video => VideoThumbnail(url: widget.url),
       FileVisualKind.audio => AspectRatio(

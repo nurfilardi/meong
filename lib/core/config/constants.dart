@@ -1,6 +1,11 @@
 /// Konstanta global Meong dan catbox.moe.
 abstract final class AppConstants {
   static const String appName = 'Meong';
+  static const String packageName = 'id.nurfilardi.meong';
+  static const String appVersion = '1.1.0';
+  static const String repoUrl = 'https://github.com/nurfilardi/meong';
+  static const String donateUrl = 'https://trakteer.id/nurfilardi';
+  static const String telegramUrl = 'https://t.me/filzdev';
   static const String apiUrl = 'https://catbox.moe/user/api.php';
   static const String filesBaseUrl = 'https://files.catbox.moe';
 
@@ -23,5 +28,4 @@ abstract final class AppConstants {
   static const String keyThemeMode = 'settings_theme_mode';
   static const String keyMuted = 'settings_muted';
   static const String keyOnboardingSeen = 'settings_onboarding_seen';
-  static const String keyUserName = 'settings_user_name';
 }

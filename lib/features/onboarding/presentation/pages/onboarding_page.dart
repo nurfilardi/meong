@@ -48,6 +48,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       vsync: this,
       duration: AppMotion.confetti,
     );
+    unawaited(_loadUserhash());
+  }
+
+  Future<void> _loadUserhash() async {
+    try {
+      final hash =
+          (await ref.read(secureStorageProvider).readUserhash())?.trim() ?? '';
+      if (mounted && hash.isNotEmpty && _userhashController.text.isEmpty) {
+        _userhashController.text = hash;
+      }
+    } catch (_) {
+      // Abaikan; pengguna tetap bisa mengisi manual.
+    }
   }
 
   @override
@@ -211,7 +224,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       userhashController: _userhashController,
       userhashFocus: _userhashFocus,
       confetti: _confetti,
-      onSkip: () => unawaited(_finish()),
       onOpenBox: _openBox,
       onTrackEyes: _trackEyes,
       onUserhashSubmitted: () => unawaited(_feedUserhash()),

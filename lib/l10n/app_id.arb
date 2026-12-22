@@ -8,7 +8,7 @@
   "greetingNight": "Selamat malam",
   "navFiles": "File",
   "navAlbums": "Album",
-  "navAccount": "Akun",
+  "navSettings": "Setting",
   "filterAll": "Semua",
   "filterPhotos": "Foto",
   "filterVideos": "Video",
@@ -19,8 +19,8 @@
   "filesNoMatch": "Tidak ada file untuk filter ini.",
   "retry": "Coba lagi",
   "sizeUnknown": "—",
-  "onboardingSkip": "Lewati",
   "onboardingTapBox": "Ketuk kotaknya",
+  "onboardingContinue": "Lanjut",
   "onboardingAskUserhash": "Tempel userhash catbox (opsional)",
   "onboardingUserhashHint": "userhash catbox",
   "onboardingMeow": "Meong!",
@@ -66,7 +66,7 @@
   "albumsTitle": "Album",
   "albumsEmptyTitle": "Belum ada album",
   "albumsEmptyBody": "Buat album dari file yang sudah diupload.",
-  "settingsTitle": "Akun",
+  "settingsTitle": "Setting",
   "settingsAppearance": "Tampilan",
   "settingsThemeSystem": "Sistem",
   "settingsThemeLight": "Terang",
@@ -90,6 +90,33 @@
   "settingsImport": "Impor JSON",
   "settingsExportDone": "Cadangan disimpan.",
   "settingsImportDone": "{count} file diimpor.",
+  "aboutTitle": "Tentang aplikasi",
+  "aboutVersion": "Versi {version} ({build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPackage": "Paket {package}",
+  "@aboutPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDeveloper": "Pengembang",
+  "aboutDeveloperName": "Nurfil Ardi",
+  "aboutRepository": "Repositori GitHub",
+  "aboutDonate": "Dukung di Trakteer",
+  "aboutTelegram": "Telegram @filzdev",
+  "aboutLicense": "Lisensi MIT",
+  "aboutOpenFailed": "Tidak bisa membuka tautan.",
   "albumCount": "{count} album",
   "albumNew": "Album baru",
   "albumCreateTitle": "Buat album",
@@ -97,7 +124,7 @@
   "albumDescHint": "Deskripsi (opsional)",
   "albumPickFiles": "Pilih file",
   "albumNoFiles": "Upload file dulu, lalu buat album.",
-  "albumNeedUserhash": "Atur userhash catbox di Akun untuk membuat album.",
+  "albumNeedUserhash": "Atur userhash catbox di Setting untuk membuat album.",
   "albumTitleRequired": "Judul album wajib diisi.",
   "albumFilesRequired": "Pilih minimal satu file.",
   "albumCreate": "Buat",
@@ -122,7 +149,7 @@
   "errorFileReadFailed": "File tidak bisa dibaca.",
   "errorInvalidUrl": "Masukkan URL http(s) yang valid.",
   "errorNotFound": "Tidak ditemukan.",
-  "errorUnauthorized": "Userhash kosong atau tidak valid.",
+  "errorUnauthorized": "Userhash catbox kosong atau tidak valid. Periksa di Setting.",
   "errorInvalidBackup": "File cadangan tidak valid.",
   "errorStorage": "Penyimpanan lokal tidak bisa diakses.",
   "errorUnknown": "Terjadi kesalahan. Coba lagi."

@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
@@ -13,6 +14,38 @@ import 'package:meong/features/upload/domain/upload_source.dart';
 typedef UploadProgressCallback = void Function(double progress);
 typedef UploadPickedCallback = void Function(String fileName);
 
+class _PickedUpload {
+  const _PickedUpload({
+    required this.name,
+    required this.length,
+    required this.readBytes,
+    required this.openRead,
+  });
+
+  factory _PickedUpload.fromPlatformFile(PlatformFile file) {
+    return _PickedUpload(
+      name: file.name,
+      length: () async => file.lengthSync() ?? await file.length() ?? 0,
+      readBytes: file.readAsBytes,
+      openRead: file.readAsByteStream,
+    );
+  }
+
+  factory _PickedUpload.fromXFile(XFile file) {
+    return _PickedUpload(
+      name: file.name,
+      length: file.length,
+      readBytes: file.readAsBytes,
+      openRead: file.openRead,
+    );
+  }
+
+  final String name;
+  final Future<int> Function() length;
+  final Future<List<int>> Function() readBytes;
+  final Stream<List<int>> Function() openRead;
+}
+
 /// Alur memilih file, upload ke catbox, lalu menyimpan riwayat.
 class UploadRepository {
   UploadRepository(this._client, this._files, this._storage);
@@ -26,23 +59,27 @@ class UploadRepository {
     required UploadPickedCallback onPicked,
     required UploadProgressCallback onProgress,
   }) async {
-    PlatformFile? picked;
+    final _PickedUpload? picked;
     try {
-      picked = await FilePicker.pickFile(
-        type: source == UploadSource.gallery ? FileType.media : FileType.any,
-      );
+      if (source == UploadSource.gallery) {
+        final media = await ImagePicker().pickMedia();
+        picked = media == null ? null : _PickedUpload.fromXFile(media);
+      } else {
+        final file = await FilePicker.pickFile(type: FileType.any);
+        picked = file == null ? null : _PickedUpload.fromPlatformFile(file);
+      }
     } catch (_) {
       throw const Failure(FailureCode.fileReadFailed);
     }
     if (picked == null) return null;
 
-    int? size;
+    final int size;
     try {
-      size = picked.lengthSync() ?? await picked.length();
+      size = await picked.length();
     } catch (_) {
       throw const Failure(FailureCode.fileReadFailed);
     }
-    if (size == null) throw const Failure(FailureCode.fileReadFailed);
+    if (size <= 0) throw const Failure(FailureCode.emptyFile);
 
     final validation = FileValidator.validate(
       fileName: picked.name,
@@ -51,7 +88,12 @@ class UploadRepository {
     if (validation != null) throw validation;
 
     onPicked(picked.name);
-    final userhash = await _storage.readUserhash();
+    final String? userhash;
+    try {
+      userhash = await _storage.readUserhash();
+    } catch (_) {
+      throw const Failure(FailureCode.storage);
+    }
     final shouldStrip =
         FileValidator.isPhoto(picked.name) &&
         size <= ExifStripper.maxInputBytes;
@@ -61,7 +103,7 @@ class UploadRepository {
     if (shouldStrip) {
       List<int> stripped;
       try {
-        final bytes = await picked.readAsBytes();
+        final bytes = await picked.readBytes();
         stripped = ExifStripper.strip(bytes, fileName: picked.name);
       } catch (_) {
         throw const Failure(FailureCode.fileReadFailed);
@@ -82,7 +124,7 @@ class UploadRepository {
       upload = CatboxUploadFile(
         name: picked.name,
         length: uploadedSize,
-        openRead: () => picked!.readAsByteStream(),
+        openRead: picked.openRead,
       );
     }
 
@@ -114,7 +156,12 @@ class UploadRepository {
       throw const Failure(FailureCode.invalidUrl);
     }
 
-    final userhash = await _storage.readUserhash();
+    final String? userhash;
+    try {
+      userhash = await _storage.readUserhash();
+    } catch (_) {
+      throw const Failure(FailureCode.storage);
+    }
     onProgress(0);
     final url = await _client.uploadUrl(url: sourceUrl, userhash: userhash);
     final fileName =

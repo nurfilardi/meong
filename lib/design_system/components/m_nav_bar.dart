@@ -4,7 +4,7 @@ import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-/// Navigasi bawah mengambang: File, Upload, Album, Akun.
+/// Navigasi bawah mengambang: File, Upload, Album, Setting.
 class MNavBar extends StatelessWidget {
   const MNavBar({
     super.key,
@@ -53,8 +53,8 @@ class MNavBar extends StatelessWidget {
             onTap: () => onSelect(1),
           ),
           _NavItem(
-            icon: Icons.person_outline_rounded,
-            label: l10n.navAccount,
+            icon: Icons.settings_rounded,
+            label: l10n.navSettings,
             selected: currentIndex == 2,
             onTap: () => onSelect(2),
           ),

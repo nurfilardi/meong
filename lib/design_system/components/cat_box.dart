@@ -5,7 +5,7 @@ import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 
-/// Kotak kucing sambutan; kucing naik saat dibuka dan matanya ikut jari.
+/// Kotak kucing Meong; kucing naik saat dibuka dan matanya ikut jari.
 class CatBox extends StatelessWidget {
   const CatBox({
     super.key,
@@ -19,25 +19,76 @@ class CatBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: opened ? 1 : 0),
-      duration: AppMotion.intro,
-      curve: AppMotion.introCurve,
-      builder: (context, open, _) => CustomPaint(
-        size: const Size(260, 240),
-        painter: _CatBoxPainter(
-          open: open,
-          eyeOffset: eyeOffset,
-          palette: palette,
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: opened ? 1 : 0),
+        duration: AppMotion.slow,
+        curve: AppMotion.sprung,
+        builder: (context, open, _) => CustomPaint(
+          size: const Size(260, 240),
+          painter: CatBoxPainter(
+            open: open.clamp(0.0, 1.06).toDouble(),
+            eyeOffset: eyeOffset,
+            palette: palette,
+          ),
         ),
       ),
     );
   }
 }
 
-class _CatBoxPainter extends CustomPainter {
-  const _CatBoxPainter({
+/// Animasi kucing keluar-masuk kerdus untuk splash dan loading.
+class CatBoxLoop extends StatefulWidget {
+  const CatBoxLoop({super.key});
+
+  @override
+  State<CatBoxLoop> createState() => _CatBoxLoopState();
+}
+
+class _CatBoxLoopState extends State<CatBoxLoop>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _curved;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: AppMotion.splash)
+      ..repeat(reverse: true);
+    _curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOutCubic,
+      reverseCurve: Curves.easeInOutCubic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _curved,
+        builder: (context, _) => CustomPaint(
+          size: const Size(260, 240),
+          painter: CatBoxPainter(
+            open: 0.82 * _curved.value,
+            eyeOffset: Offset.zero,
+            palette: palette,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CatBoxPainter extends CustomPainter {
+  const CatBoxPainter({
     required this.open,
     required this.eyeOffset,
     required this.palette,
@@ -51,6 +102,12 @@ class _CatBoxPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 260, size.height / 240);
+
+    final shadow = Paint()..color = palette.ink.withValues(alpha: 0.12);
+    canvas.drawOval(
+      const Rect.fromLTWH(58, 214, 144, 16),
+      shadow,
+    );
 
     final lid = Path()
       ..moveTo(45, 110)
@@ -138,7 +195,7 @@ class _CatBoxPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CatBoxPainter oldDelegate) {
+  bool shouldRepaint(covariant CatBoxPainter oldDelegate) {
     return oldDelegate.open != open ||
         oldDelegate.eyeOffset != eyeOffset ||
         oldDelegate.palette != palette;
