@@ -70,8 +70,11 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release -t lib/main_prod.dart
 
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk Meong-${GITHUB_REF_NAME}.apk
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: Meong-${{ github.ref_name }}.apk
           generate_release_notes: true

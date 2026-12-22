@@ -12,6 +12,23 @@ ANDROID = ROOT / "android"
 MANIFEST = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
 APP_GRADLE_KTS = ANDROID / "app" / "build.gradle.kts"
 APP_GRADLE_GROOVY = ANDROID / "app" / "build.gradle"
+PROGUARD_RULES = ANDROID / "app" / "proguard-rules.pro"
+
+PROGUARD_CONTENT = """# Aturan R8 untuk Meong.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.util.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-keep class xyz.luan.audioplayers.** { *; }
+-keep class com.mr.flutter.plugin.filepicker.** { *; }
+-keep class com.it_nomads.fluttersecurestorage.** { *; }
+-keep class dev.fluttercommunity.plus.share.** { *; }
+-keep class com.weareswat.receive_sharing_intent.** { *; }
+-dontwarn io.flutter.embedding.**
+"""
 
 SHARE_FILTERS = """
             <!-- Meong: terima share dari aplikasi lain (receive_sharing_intent) -->
@@ -118,9 +135,8 @@ def patch_gradle_kts() -> None:
             fail("blok android { } tidak ditemukan")
         text = text[: match.start()] + loader + text[match.start() :]
 
-    if "signingConfigs {" not in text:
-        signing = (
-            "    signingConfigs {\n"
+    if 'create("release")' not in text:
+        release_signing = (
             "        if (keystorePropertiesFile.exists()) {\n"
             '            create("release") {\n'
             '                keyAlias = keystoreProperties["keyAlias"] as String\n'
@@ -129,17 +145,40 @@ def patch_gradle_kts() -> None:
             '                storePassword = keystoreProperties["storePassword"] as String\n'
             "            }\n"
             "        }\n"
-            "    }\n\n"
         )
-        match = re.search(r"\n\s*buildTypes\s*\{", text)
-        if not match:
-            fail("blok buildTypes { } tidak ditemukan")
-        text = text[: match.start() + 1] + signing + text[match.start() + 1 :]
+        match = re.search(r"signingConfigs\s*\{\n", text)
+        if match:
+            text = (
+                text[: match.end()]
+                + release_signing
+                + text[match.end() :]
+            )
+        else:
+            signing = "    signingConfigs {\n" + release_signing + "    }\n\n"
+            match = re.search(r"\n\s*buildTypes\s*\{", text)
+            if not match:
+                fail("blok buildTypes { } tidak ditemukan")
+            text = text[: match.start() + 1] + signing + text[match.start() + 1 :]
 
     text = text.replace(
         'signingConfig = signingConfigs.getByName("debug")',
-        'signingConfig = signingConfigs.getByName(if (keystorePropertiesFile.exists()) "release" else "debug")',
+        'signingConfig = signingConfigs.getByName("release")',
     )
+    if "isMinifyEnabled" not in text:
+        text = re.sub(
+            r'(?m)^([ \t]*)signingConfig = signingConfigs\.getByName\("release"\)\n',
+            lambda m: (
+                f"{m.group(1)}signingConfig = signingConfigs.getByName(\"release\")\n"
+                f"{m.group(1)}isMinifyEnabled = true\n"
+                f"{m.group(1)}isShrinkResources = true\n"
+                f"{m.group(1)}proguardFiles(\n"
+                f'{m.group(1)}    getDefaultProguardFile("proguard-android-optimize.txt"),\n'
+                f'{m.group(1)}    "proguard-rules.pro",\n'
+                f"{m.group(1)})\n"
+            ),
+            text,
+            count=1,
+        )
     text = text.replace(
         "minSdk = flutter.minSdkVersion",
         "minSdk = maxOf(flutter.minSdkVersion, 23)",
@@ -170,9 +209,8 @@ def patch_gradle_groovy() -> None:
             fail("blok android { } tidak ditemukan")
         text = text[: match.start()] + loader + text[match.start() :]
 
-    if "signingConfigs {" not in text:
-        signing = (
-            "    signingConfigs {\n"
+    if "signingConfigs.release" not in text and "release {" not in text:
+        release_signing = (
             "        if (keystorePropertiesFile.exists()) {\n"
             "            release {\n"
             "                keyAlias keystoreProperties['keyAlias']\n"
@@ -181,19 +219,44 @@ def patch_gradle_groovy() -> None:
             "                storePassword keystoreProperties['storePassword']\n"
             "            }\n"
             "        }\n"
-            "    }\n\n"
         )
-        match = re.search(r"\n\s*buildTypes\s*\{", text)
-        if not match:
-            fail("blok buildTypes { } tidak ditemukan")
-        text = text[: match.start() + 1] + signing + text[match.start() + 1 :]
+        match = re.search(r"signingConfigs\s*\{\n", text)
+        if match:
+            text = (
+                text[: match.end()]
+                + release_signing
+                + text[match.end() :]
+            )
+        else:
+            signing = "    signingConfigs {\n" + release_signing + "    }\n\n"
+            match = re.search(r"\n\s*buildTypes\s*\{", text)
+            if not match:
+                fail("blok buildTypes { } tidak ditemukan")
+            text = text[: match.start() + 1] + signing + text[match.start() + 1 :]
 
     text = text.replace(
         "signingConfig signingConfigs.debug",
-        "signingConfig signingConfigs.getByName(keystorePropertiesFile.exists() ? 'release' : 'debug')",
+        "signingConfig signingConfigs.release",
     )
+    if "minifyEnabled" not in text:
+        text = re.sub(
+            r"(?m)^([ \t]*)signingConfig signingConfigs\.release\n",
+            lambda m: (
+                f"{m.group(1)}signingConfig signingConfigs.release\n"
+                f"{m.group(1)}minifyEnabled true\n"
+                f"{m.group(1)}shrinkResources true\n"
+                f"{m.group(1)}proguardFiles getDefaultProguardFile("
+                "'proguard-android-optimize.txt'), 'proguard-rules.pro'\n"
+            ),
+            text,
+            count=1,
+        )
 
     APP_GRADLE_GROOVY.write_text(text, encoding="utf-8")
+
+
+def write_proguard_rules() -> None:
+    PROGUARD_RULES.write_text(PROGUARD_CONTENT, encoding="utf-8")
 
 
 def remove_default_widget_test() -> None:
@@ -208,6 +271,7 @@ def main() -> None:
         patch_gradle_kts()
     else:
         patch_gradle_groovy()
+    write_proguard_rules()
     remove_default_widget_test()
     print("patch_android: selesai")
 

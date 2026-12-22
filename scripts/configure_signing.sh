@@ -2,8 +2,8 @@
 set -euo pipefail
 
 if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-  echo "Keystore secret tidak tersedia; APK release memakai debug signing."
-  exit 0
+  echo "Keystore secret tidak tersedia; build release wajib memakai signing release." >&2
+  exit 1
 fi
 
 if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] || [ -z "${ANDROID_KEY_ALIAS:-}" ] || [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then

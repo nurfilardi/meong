@@ -46,7 +46,7 @@ jobs:
       - name: Patch Android project
         run: python3 scripts/patch_android.py
 
-      - name: Configure release signing (optional)
+      - name: Configure release signing
         run: bash scripts/configure_signing.sh
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

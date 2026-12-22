@@ -80,15 +80,15 @@ gh secret set ANDROID_KEY_PASSWORD
 ```
 
 CI mendekode keystore ke `android/app/upload-keystore.jks` dan menulis
-`android/key.properties`. Jika secret belum ada, APK release memakai debug
-signing (hanya untuk uji coba, tidak bisa update dari versi bertanda tangan
-lain).
+`android/key.properties`. Build release wajib memakai signing release (tidak
+ada fallback debug) dan R8 (`isMinifyEnabled` + `isShrinkResources`) aktif
+dengan aturan di `android/app/proguard-rules.pro`.
 
 ## Rilis
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 `release.yml` membangun APK dan mengunggahnya ke GitHub Releases.
