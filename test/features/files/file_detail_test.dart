@@ -8,6 +8,7 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_confirm_dialog.dart';
 import 'package:meong/features/files/domain/delete_outcome.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
@@ -63,7 +64,7 @@ Future<void> _pumpApp(
 }
 
 Future<void> _openDetail(WidgetTester tester) async {
-  await tester.tap(find.text('foto.jpg'));
+  await tester.tap(find.byType(FileTile));
   await tester.pumpAndSettle();
 }
 
