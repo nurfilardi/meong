@@ -2,6 +2,38 @@
   "@@locale": "en",
   "appName": "Meong",
   "tagline": "Unofficial catbox.moe client",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingNight": "Good night",
+  "navFiles": "Files",
+  "navAlbums": "Albums",
+  "navAccount": "Account",
+  "filterAll": "All",
+  "filterPhotos": "Photos",
+  "filterVideos": "Videos",
+  "filterOther": "Other",
+  "fileCount": "{count, plural, =0{0 files} =1{1 file} other{{count} files}}",
+  "@fileCount": {
+    "description": "Jumlah file di riwayat",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesEmptyTitle": "No files yet",
+  "filesEmptyBody": "Tap upload to send your first file.",
+  "uploadAction": "Upload",
+  "uploadTitle": "Upload",
+  "uploadPickSource": "Choose a source",
+  "uploadGallery": "Gallery",
+  "uploadFile": "File",
+  "uploadUrl": "URL",
+  "albumsTitle": "Albums",
+  "albumsEmptyTitle": "No albums yet",
+  "albumsEmptyBody": "Create an album from your uploaded files.",
+  "settingsTitle": "Account",
   "errorNetwork": "No connection. Check your internet and try again.",
   "errorTimeout": "The request timed out. Please try again.",
   "errorServer": "catbox.moe is having trouble. Try again later.",

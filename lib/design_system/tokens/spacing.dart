@@ -15,4 +15,5 @@ abstract final class AppSpacing {
   static const double navBottom = 18;
   static const double navHeight = 68;
   static const double viewBottomInset = 120;
+  static const double bottomClearance = viewBottomInset - xl;
 }

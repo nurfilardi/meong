@@ -1,38 +1,45 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/design_system/components/m_nav_bar.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:meong/l10n/generated/app_localizations.dart';
+import 'package:meong/features/albums/presentation/pages/albums_page.dart';
+import 'package:meong/features/files/presentation/pages/files_page.dart';
+import 'package:meong/features/settings/presentation/pages/settings_page.dart';
+import 'package:meong/features/upload/presentation/widgets/upload_sheet.dart';
 
-/// Kerangka navigasi Meong. Diisi bertahap per tahap.
-class AppRouter extends StatelessWidget {
+/// Kerangka utama: tiga tab + tombol upload mengambang.
+class AppRouter extends StatefulWidget {
   const AppRouter({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
+  State<AppRouter> createState() => _AppRouterState();
+}
 
+class _AppRouterState extends State<AppRouter> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.appName, style: textTheme.displayLarge),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.tagline,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: context.palette.mute,
-                  ),
-                ),
-              ],
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _index,
+            children: const [FilesPage(), AlbumsPage(), SettingsPage()],
+          ),
+          Positioned(
+            left: AppSpacing.page,
+            right: AppSpacing.page,
+            bottom: AppSpacing.navBottom,
+            child: SafeArea(
+              top: false,
+              child: MNavBar(
+                currentIndex: _index,
+                onSelect: (index) => setState(() => _index = index),
+                onAdd: () => showUploadSheet(context),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
