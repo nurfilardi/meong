@@ -53,8 +53,9 @@ sambutan pertama.
 - Login memakai akun catbox yang sudah terdaftar; userhash diambil otomatis
   dari halaman Manage Account catbox dan cookie sesi sementara disimpan di
   secure storage untuk membaca daftar video akun.
-- Pendaftaran akun baru dilakukan di halaman resmi catbox.moe karena memakai
-  reCAPTCHA; tautan pendaftaran tersedia di layar masuk.
+- Pendaftaran akun baru tersedia di dalam aplikasi: form username/email/password
+  dengan widget reCAPTCHA catbox.moe saja; setelah captcha selesai, akun dibuat
+  dan aplikasi otomatis login.
 - Lupa password mengirim reset ke email akun melalui halaman resmi catbox.
 
 ## Keamanan dan privasi

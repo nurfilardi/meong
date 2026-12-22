@@ -30,6 +30,21 @@ class AuthRepository {
     return AuthSession(username: account.username);
   }
 
+  Future<AuthSession> register({
+    required String username,
+    required String email,
+    required String password,
+    required String captchaToken,
+  }) async {
+    await _client.register(
+      username: username,
+      email: email,
+      password: password,
+      captchaToken: captchaToken,
+    );
+    return login(username: username, password: password);
+  }
+
   Future<void> forgotPassword(String email) async {
     final sent = await _client.forgotPassword(email);
     if (!sent) throw const Failure(FailureCode.emailNotFound);

@@ -96,6 +96,58 @@ class CatboxAuthClient {
     }
   }
 
+  Future<void> register({
+    required String username,
+    required String email,
+    required String password,
+    required String captchaToken,
+  }) async {
+    final dio = _newDio();
+    try {
+      final page = await dio.get<String>(
+        AppConstants.registerUrl,
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+      final cookie = _cookieHeader(page.headers['set-cookie']);
+      final response = await dio.post<String>(
+        AppConstants.registerActionUrl,
+        data: FormData.fromMap(<String, String>{
+          'username': username.trim(),
+          'email': email.trim(),
+          'password': password,
+          'g-recaptcha-response': captchaToken,
+          'submit': 'Register',
+        }),
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          headers: cookie == null ? null : <String, String>{'cookie': cookie},
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+      final status = response.statusCode ?? 0;
+      final body = (response.data ?? '').trim().toLowerCase();
+      if (status == 302 || status == 303) return;
+      if (body == 'success' || body == 'ok' || body.contains('success') ||
+          body.contains('registered') || body.contains('created')) {
+        return;
+      }
+      throw const Failure(FailureCode.registerFailed);
+    } on Failure {
+      rethrow;
+    } on DioException catch (error) {
+      throw _dioFailure(error, FailureCode.registerFailed);
+    } catch (_) {
+      throw const Failure(FailureCode.registerFailed);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<bool> forgotPassword(String email) async {
     final dio = _newDio();
     try {

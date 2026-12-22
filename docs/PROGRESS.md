@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51112312576 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51116953986 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -34,3 +34,6 @@ sesi disimpan aman; upload/delete/share menyegarkan daftar video.
 
 Build 7: halaman File menampilkan semua file akun catbox yang login (foto,
 video, audio, file lain) dari user/view.php, bukan hanya video.
+
+Build 8: pendaftaran di dalam aplikasi (form native + widget reCAPTCHA saja
+di WebView), submit ke doregister.php, lalu login otomatis.

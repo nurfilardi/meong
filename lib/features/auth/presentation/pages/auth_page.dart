@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
-import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/cat_box.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/auth/presentation/widgets/auth_field.dart';
+import 'package:meong/features/auth/presentation/widgets/captcha_box.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 enum _AuthMode { login, forgot, register }
@@ -29,6 +29,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   bool _busy = false;
   String? _error;
   String? _info;
+  String? _captchaToken;
+  int _captchaKey = 0;
 
   @override
   void dispose() {
@@ -116,13 +118,54 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     }
   }
 
-  Future<void> _openRegister() async {
+  Future<void> _submitRegister() async {
     final l10n = AppLocalizations.of(context);
-    final opened = await ref
-        .read(settingsActionsProvider)
-        .openLink(AppConstants.registerUrl);
-    if (!opened && mounted) {
-      setState(() => _error = l10n.aboutOpenFailed);
+    final username = _username.text.trim();
+    final email = _email.text.trim();
+    final password = _password.text;
+    if (username.isEmpty || email.isEmpty || password.isEmpty) {
+      setState(() => _error = l10n.authFillRegister);
+      return;
+    }
+    final token = _captchaToken;
+    if (token == null || token.isEmpty) {
+      setState(() => _error = l10n.authCaptchaRequired);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .register(
+            username: username,
+            email: email,
+            password: password,
+            captchaToken: token,
+          );
+      if (!mounted) return;
+      ref.invalidate(authSessionProvider);
+      ref.invalidate(userhashProvider);
+      ref.invalidate(accountFilesProvider);
+    } on Failure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = failure.message(l10n);
+        _captchaToken = null;
+        _captchaKey++;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.errorUnknown;
+        _captchaToken = null;
+        _captchaKey++;
+      });
     }
   }
 
@@ -247,24 +290,51 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.authRegisterTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+        AuthField(
+          label: l10n.authUsername,
+          controller: _username,
+          autofillHints: const [AutofillHints.newUsername],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AuthField(
+          label: l10n.authEmail,
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AuthField(
+          label: l10n.authPassword,
+          controller: _password,
+          obscure: true,
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.newPassword],
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.authRegisterNote,
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: context.palette.mute),
+          ).textTheme.bodySmall?.copyWith(color: context.palette.mute),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
+        CaptchaBox(
+          key: ValueKey(_captchaKey),
+          onToken: (token) {
+            if (!mounted) return;
+            final next = (token == null || token.isEmpty) ? null : token;
+            if (next != _captchaToken) {
+              setState(() => _captchaToken = next);
+            }
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
         _feedback(l10n),
         const SizedBox(height: AppSpacing.md),
         MButton(
-          label: l10n.authOpenRegister,
-          icon: Icons.open_in_new_rounded,
-          onPressed: _openRegister,
+          label: _busy ? l10n.authRegistering : l10n.authRegister,
+          icon: Icons.person_add_alt_1_rounded,
+          onPressed: _busy ? null : _submitRegister,
         ),
       ],
     );

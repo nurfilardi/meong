@@ -11,6 +11,7 @@ abstract final class AppConstants {
   static const String resetPasswordUrl = 'https://catbox.moe/user/reset_password.php';
   static const String viewFilesUrl = 'https://catbox.moe/user/view.php';
   static const String registerUrl = 'https://catbox.moe/user/register.php';
+  static const String registerActionUrl = 'https://catbox.moe/user/doregister.php';
   static const String telegramUrl = 'https://t.me/filzdev';
   static const String apiUrl = 'https://catbox.moe/user/api.php';
 

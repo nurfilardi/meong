@@ -11,9 +11,10 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
 
 ## Layar utama
 1. **Login wajib** — akun catbox.moe: username + password, lupa password via
-   email, tautan pendaftaran resmi (reCAPTCHA), status loading, dan pesan error.
-   Userhash diambil dari halaman Manage Account setelah login; password tidak
-   disimpan; username ditampilkan di Setting.
+   email, dan pendaftaran di dalam aplikasi dengan form username/email/password
+   + widget reCAPTCHA saja. Setelah daftar, aplikasi otomatis login; userhash
+   diambil dari Manage Account; password tidak disimpan; username ditampilkan
+   di Setting.
 2. **Splash dan sambutan** — maskot kucing dalam kerdus beranimasi konsisten;
    sambutan interaktif: ketuk kerdus, kucing muncul dan mata mengikuti
    sentuhan, seret file ke kerdus, konfeti, dan SFX. Sambutan tidak dapat

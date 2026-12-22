@@ -55,3 +55,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Halaman File hanya menampilkan video milik akun catbox yang login dari `user/view.php` | Opsi 3 dipilih: cookie sesi disimpan di secure storage, HTML diparsi per halaman, entri non-video diabaikan. |
 | 2026-12-22 | Filter Semua/Foto/Video/Lain dan `filesHistoryProvider` dihapus | Halaman utama khusus video akun; riwayat lokal tetap dipakai untuk album dan cadangan. |
 | 2026-12-22 | Halaman File menampilkan semua file akun catbox yang login dari `user/view.php`, bukan hanya video | Entri dipetakan ke kategori lewat ekstensi; file yang diblokir aplikasi diabaikan. |
+| 2026-12-22 | Pendaftaran memakai form native + CaptchaBox WebView yang hanya menampilkan widget reCAPTCHA | Halaman register catbox dimuat lalu CSS menyembunyikan semua selain `.g-recaptcha`; token dikirim ke doregister.php, lalu login otomatis. |

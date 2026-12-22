@@ -89,8 +89,10 @@ Alur akun (tanpa API resmi):
 - Daftar video akun: `GET user/view.php` dengan cookie sesi; hanya entri video
   yang diparsi dan ditampilkan di halaman File.
 - Lupa password: `POST user/reset_password.php` dengan `email`.
-- Pendaftaran baru memakai reCAPTCHA di halaman resmi `user/register.php`;
-  aplikasi membuka halaman resmi tersebut, bukan mengirim form langsung.
+- Pendaftaran baru: form username/email/password di aplikasi + `CaptchaBox`
+  WebView yang hanya menampilkan widget reCAPTCHA dari halaman resmi
+  `user/register.php`; token dikirim ke `user/doregister.php`, lalu aplikasi
+  login otomatis.
 
 ## Aturan file
 - Maksimum 200 MB; tolak `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
