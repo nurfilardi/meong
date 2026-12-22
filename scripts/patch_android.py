@@ -132,6 +132,10 @@ def patch_gradle_kts() -> None:
         "minSdk = flutter.minSdkVersion",
         "minSdk = maxOf(flutter.minSdkVersion, 23)",
     )
+    text = text.replace(
+        "compileSdk = flutter.compileSdkVersion",
+        "compileSdk = maxOf(flutter.compileSdkVersion, 37)",
+    )
 
     APP_GRADLE_KTS.write_text(text, encoding="utf-8")
 

@@ -13,3 +13,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Lint gaya (prefer_const, sort_child, dll.) dimatikan | Tidak ada analyze lokal; fokus pada error/warning nyata. |
 | 2026-12-22 | `deprecated_member_use` diabaikan sementara | Flutter 3.50 lebih baru dari pengetahuan awal; hindari gagal CI karena info. |
 | 2026-12-22 | Release signing fallback ke debug jika secret kosong | CI tetap hijau sebelum keystore user tersedia; didokumentasikan di README. |
+| 2026-12-22 | `compileSdk` dipaksa minimal 37 | Plugin `receive_sharing_intent` 1.9.0 butuh compileSdk 37. |
