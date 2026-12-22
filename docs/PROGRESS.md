@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51190683789 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51194114501 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -54,3 +54,6 @@ DOM), dipusatkan dengan fixed 50%/50%, tinggi card kembali ringkas.
 Build 13: CaptchaBox memakai User-Agent Chrome Android asli, setup WebView
 berurutan (UA -> channel -> delegate -> load), dan menjaga rantai ancestor
 captcha tetap visible agar reCAPTCHA benar-benar dirender.
+
+Build 14: kembali ke cara awal CaptchaBox (cascade WebView + CSS visibility)
+ dengan posisi tengah tanpa scale dan tanpa mengubah DOM/UA.

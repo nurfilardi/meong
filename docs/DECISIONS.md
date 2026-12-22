@@ -62,3 +62,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Judul dan satu baris penjelasan singkat per mode di layar auth | Halaman login/daftar/lupa password tetap ringkas; teks panjang di dalam form dihapus. |
 | 2026-12-22 | CaptchaBox tidak memindahkan `.g-recaptcha`; memakai CSS fixed center + viewport scale 1 | Memindahkan elemen merusak render reCAPTCHA; CSS visibility tetap menyembunyikan halaman lain sambil menampilkan captcha. |
 | 2026-12-22 | CaptchaBox memakai User-Agent Chrome Android asli dan menjaga ancestor `.g-recaptcha` tetap visible | WebView default (`; wv`) sering ditolak/blank oleh Google; setup berurutan mencegah race sebelum load. |
+| 2026-12-22 | CaptchaBox kembali ke pendekatan awal (WebView cascade + CSS visibility, tanpa memindahkan DOM/UA) | Pendekatan awal terbukti menampilkan reCAPTCHA; perbaikan fokus pada posisi tengah tanpa scale. |
