@@ -59,7 +59,7 @@
   "detailDeleteLocalBody": "File tetap ada di catbox.moe karena userhash belum diatur. Hanya riwayat lokal yang dihapus.",
   "detailDeleted": "File dihapus.",
   "detailDeletedLocal": "Riwayat lokal dihapus. File tetap di catbox.moe.",
-  "detailDownload": "Download",
+  "detailDownload": "Unduh",
   "detailDownloading": "Mengunduh…",
   "detailDownloaded": "File berhasil diunduh.",
   "errorDownloadFailed": "File gagal diunduh.",

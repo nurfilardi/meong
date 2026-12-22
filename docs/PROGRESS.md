@@ -11,4 +11,8 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51041334694 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51055901543 (analyze, test, build APK release).
+
+Pembaruan v1.1.0: preview media asli + masonry Pinterest, durasi video/audio,
+thumbnail audio bawaan, tombol unduh, ikon kucing + splash animasi, input
+userhash saat sambutan, galeri foto+video, dan pemetaan error album catbox.

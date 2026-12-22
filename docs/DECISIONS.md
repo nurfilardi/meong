@@ -31,3 +31,9 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Tema dan mute dibaca di bootstrap lalu di-override ke provider | Menghindari kedipan tema/suara saat mulai; perubahan di Akun langsung disimpan ke preferensi. |
 | 2026-12-22 | Share Android memakai `receive_sharing_intent`; file diunggah berurutan dan teks URL lewat `urlupload` | File dari share langsung masuk riwayat; `ShareIntentListener` hanya diaktifkan di bootstrap agar widget test tidak memanggil plugin. |
 | 2026-12-22 | Ekspor/impor JSON di Akun memakai `FilePicker.saveFile`/`pickFile` dan repository riwayat file | Format cadangan tetap kompatibel; file album belum termasuk cadangan. |
+| 2026-12-22 | Grid file memakai masonry dengan rasio asli foto/video; foto dan frame video diambil dari URL asli | Layout ala Pinterest; video memakai frame pertama dan durasi, audio memakai artwork bawaan + durasi. |
+| 2026-12-22 | Tombol unduh di detail memakai Dio + `FilePicker.saveFile` | Bisa menyimpan semua jenis file ke penyimpanan perangkat lewat pemilih Android; dibatasi memori perangkat untuk file besar. |
+| 2026-12-22 | Galeri memakai `FileType.media` | Agar pengguna bisa memilih foto sekaligus video dari galeri. |
+| 2026-12-22 | Input sambutan diubah menjadi userhash catbox (opsional) | Userhash langsung tersimpan di secure storage dan dipakai untuk hapus/album; nama tidak lagi diminta. |
+| 2026-12-22 | Ikon peluncur kucing statis + splash Android 12 animasi vektor kucing | Launcher Android tidak mendukung ikon animasi; animasi kucing ditampilkan saat splash. |
+| 2026-12-22 | Error HTTP catbox dipetakan dari body respons sebelum fallback server | Pesan "catbox sedang bermasalah" tidak muncul untuk error userhash/album yang sebenarnya. |
