@@ -16,6 +16,7 @@ enum FailureCode {
   invalidUrl,
   notFound,
   unauthorized,
+  invalidBackup,
   storage,
   unknown,
 }
@@ -42,6 +43,7 @@ class Failure implements Exception {
     FailureCode.invalidUrl => l10n.errorInvalidUrl,
     FailureCode.notFound => l10n.errorNotFound,
     FailureCode.unauthorized => l10n.errorUnauthorized,
+    FailureCode.invalidBackup => l10n.errorInvalidBackup,
     FailureCode.storage => l10n.errorStorage,
     FailureCode.unknown => l10n.errorUnknown,
   };

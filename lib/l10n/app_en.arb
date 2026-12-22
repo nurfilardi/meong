@@ -24,12 +24,37 @@
   },
   "filesEmptyTitle": "No files yet",
   "filesEmptyBody": "Tap upload to send your first file.",
+  "filesNoMatch": "No files match this filter.",
+  "retry": "Try again",
+  "sizeUnknown": "—",
   "uploadAction": "Upload",
   "uploadTitle": "Upload",
   "uploadPickSource": "Choose a source",
   "uploadGallery": "Gallery",
   "uploadFile": "File",
   "uploadUrl": "URL",
+  "uploadPicking": "Choosing file…",
+  "uploadProgress": "{percent}% uploaded",
+  "@uploadProgress": {
+    "description": "Persentase upload",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadSuccessTitle": "Uploaded",
+  "uploadSuccessBody": "Your file is ready to share.",
+  "uploadCopyLink": "Copy link",
+  "uploadCopied": "Link copied.",
+  "uploadDone": "Done",
+  "uploadAnother": "Upload another",
+  "uploadRetry": "Try again",
+  "uploadFailedTitle": "Upload failed",
+  "uploadUrlTitle": "Upload from URL",
+  "uploadUrlHint": "https://example.com/file.jpg",
+  "uploadCancel": "Cancel",
+  "uploadStart": "Upload",
   "albumsTitle": "Albums",
   "albumsEmptyTitle": "No albums yet",
   "albumsEmptyBody": "Create an album from your uploaded files.",
@@ -48,6 +73,7 @@
   "errorInvalidUrl": "Enter a valid http(s) URL.",
   "errorNotFound": "Not found.",
   "errorUnauthorized": "Your userhash is missing or invalid.",
+  "errorInvalidBackup": "The backup file is not valid.",
   "errorStorage": "Could not access local storage.",
   "errorUnknown": "Something went wrong. Please try again."
 }

@@ -1,9 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/design_system/components/m_sheet.dart';
 import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/design_system/tokens/typography.dart';
+import 'package:meong/features/upload/domain/upload_source.dart';
+import 'package:meong/features/upload/presentation/controllers/upload_controller.dart';
+import 'package:meong/features/upload/presentation/widgets/upload_status_views.dart';
+import 'package:meong/features/upload/presentation/widgets/upload_url_dialog.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 Future<void> showUploadSheet(BuildContext context) {
@@ -13,9 +19,76 @@ Future<void> showUploadSheet(BuildContext context) {
   );
 }
 
-/// Isi bottom sheet upload. Aksi sumber diisi pada tahap upload.
-class UploadSheet extends StatelessWidget {
+class UploadSheet extends ConsumerStatefulWidget {
   const UploadSheet({super.key});
+
+  @override
+  ConsumerState<UploadSheet> createState() => _UploadSheetState();
+}
+
+class _UploadSheetState extends ConsumerState<UploadSheet> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(uploadControllerProvider.notifier).resetIfFinished();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(uploadControllerProvider);
+
+    return AnimatedSwitcher(
+      duration: AppMotion.normal,
+      child: switch (state) {
+        UploadIdle() => _SourcePicker(
+          key: const ValueKey('upload-source'),
+          onGallery: () {
+            ref.read(uploadControllerProvider.notifier).pick(UploadSource.gallery);
+          },
+          onFile: () {
+            ref.read(uploadControllerProvider.notifier).pick(UploadSource.file);
+          },
+          onUrl: () async {
+            final url = await showUploadUrlDialog(context);
+            if (url == null || !context.mounted) return;
+            await ref.read(uploadControllerProvider.notifier).uploadUrl(url);
+          },
+        ),
+        UploadPicking() => const UploadPickingView(
+          key: ValueKey('upload-picking'),
+        ),
+        UploadInProgress(:final fileName, :final progress) =>
+          UploadProgressView(
+            key: const ValueKey('upload-progress'),
+            fileName: fileName,
+            progress: progress,
+          ),
+        UploadSuccess(:final file) => UploadSuccessView(
+          key: const ValueKey('upload-success'),
+          file: file,
+          onAnother: () => ref.read(uploadControllerProvider.notifier).reset(),
+        ),
+        UploadFailure(:final failure) => UploadFailureView(
+          key: const ValueKey('upload-failure'),
+          failure: failure,
+          onRetry: () => ref.read(uploadControllerProvider.notifier).reset(),
+        ),
+      },
+    );
+  }
+}
+
+class _SourcePicker extends StatelessWidget {
+  const _SourcePicker({
+    super.key,
+    required this.onGallery,
+    required this.onFile,
+    required this.onUrl,
+  });
+
+  final VoidCallback onGallery;
+  final VoidCallback onFile;
+  final VoidCallback onUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +113,7 @@ class UploadSheet extends StatelessWidget {
               child: _SourceButton(
                 icon: Icons.photo_library_outlined,
                 label: l10n.uploadGallery,
-                onTap: () => Navigator.of(context).pop(),
+                onTap: onGallery,
               ),
             ),
             const SizedBox(width: AppSpacing.smd),
@@ -48,7 +121,7 @@ class UploadSheet extends StatelessWidget {
               child: _SourceButton(
                 icon: Icons.insert_drive_file_outlined,
                 label: l10n.uploadFile,
-                onTap: () => Navigator.of(context).pop(),
+                onTap: onFile,
               ),
             ),
             const SizedBox(width: AppSpacing.smd),
@@ -56,7 +129,7 @@ class UploadSheet extends StatelessWidget {
               child: _SourceButton(
                 icon: Icons.link_rounded,
                 label: l10n.uploadUrl,
-                onTap: () => Navigator.of(context).pop(),
+                onTap: onUrl,
               ),
             ),
           ],

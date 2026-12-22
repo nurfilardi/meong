@@ -1,0 +1,173 @@
+import 'package:dio/dio.dart';
+import 'package:meong/core/config/constants.dart';
+import 'package:meong/core/error/failure.dart';
+import 'package:meong/core/network/catbox_upload_file.dart';
+import 'package:meong/core/utils/url_utils.dart';
+
+/// Semua panggilan API catbox.moe.
+class CatboxClient {
+  CatboxClient(this._dio);
+
+  final Dio _dio;
+
+  Future<String> uploadFile({
+    required CatboxUploadFile file,
+    String? userhash,
+    void Function(double progress)? onProgress,
+  }) async {
+    final form = FormData();
+    form.fields.add(const MapEntry('reqtype', 'fileupload'));
+    _addUserhash(form, userhash);
+    form.files.add(
+      MapEntry(
+        'fileToUpload',
+        MultipartFile.fromStream(
+          file.openRead,
+          file.length,
+          filename: file.name,
+        ),
+      ),
+    );
+
+    final body = await _post(
+      form,
+      onSendProgress: onProgress == null
+          ? null
+          : (sent, total) {
+              if (total > 0) onProgress(sent / total);
+            },
+    );
+    return _expectUrl(body, FailureCode.uploadFailed);
+  }
+
+  Future<String> uploadUrl({
+    required String url,
+    String? userhash,
+  }) async {
+    final form = FormData();
+    form.fields.add(const MapEntry('reqtype', 'urlupload'));
+    form.fields.add(MapEntry('url', url.trim()));
+    _addUserhash(form, userhash);
+
+    final body = await _post(form);
+    return _expectUrl(body, FailureCode.uploadFailed);
+  }
+
+  Future<void> deleteFiles({
+    required String userhash,
+    required List<String> fileNames,
+  }) async {
+    if (userhash.trim().isEmpty) {
+      throw const Failure(FailureCode.unauthorized);
+    }
+    if (fileNames.isEmpty) return;
+
+    final form = FormData();
+    form.fields.add(const MapEntry('reqtype', 'deletefiles'));
+    form.fields.add(MapEntry('userhash', userhash.trim()));
+    form.fields.add(MapEntry('files', fileNames.join(' ')));
+
+    final body = await _post(form);
+    if (body.toLowerCase() != 'ok') {
+      throw Failure(_bodyFailure(body, FailureCode.deleteFailed));
+    }
+  }
+
+  Future<String> createAlbum({
+    required String userhash,
+    required String title,
+    required String description,
+    required List<String> fileNames,
+  }) async {
+    if (userhash.trim().isEmpty) {
+      throw const Failure(FailureCode.unauthorized);
+    }
+    if (fileNames.isEmpty) {
+      throw const Failure(FailureCode.albumFailed);
+    }
+
+    final form = FormData();
+    form.fields.add(const MapEntry('reqtype', 'createalbum'));
+    form.fields.add(MapEntry('userhash', userhash.trim()));
+    form.fields.add(MapEntry('title', title.trim()));
+    form.fields.add(MapEntry('desc', description.trim()));
+    form.fields.add(MapEntry('files', fileNames.join(' ')));
+
+    final body = await _post(form);
+    return _expectUrl(body, FailureCode.albumFailed);
+  }
+
+  Future<String> _post(
+    FormData form, {
+    ProgressCallback? onSendProgress,
+  }) async {
+    try {
+      final response = await _dio.post<String>(
+        AppConstants.apiUrl,
+        data: form,
+        options: Options(responseType: ResponseType.plain),
+        onSendProgress: onSendProgress,
+      );
+      final body = response.data?.trim() ?? '';
+      if (body.isEmpty) {
+        throw const Failure(FailureCode.invalidResponse);
+      }
+      return body;
+    } on DioException catch (error) {
+      throw _dioFailure(error);
+    }
+  }
+
+  String _expectUrl(String body, FailureCode fallback) {
+    if (UrlUtils.isHttpsUrl(body)) return body;
+    throw Failure(_bodyFailure(body, fallback));
+  }
+
+  FailureCode _bodyFailure(String body, FailureCode fallback) {
+    final text = body.toLowerCase();
+    if (text.contains('too large') || text.contains('size')) {
+      return FailureCode.fileTooLarge;
+    }
+    if (text.contains('not allowed') || text.contains('filetype')) {
+      return FailureCode.fileTypeNotAllowed;
+    }
+    if (text.contains('userhash') || text.contains('hash')) {
+      return FailureCode.unauthorized;
+    }
+    if (text.contains('not found') || text.contains('404')) {
+      return FailureCode.notFound;
+    }
+    return fallback;
+  }
+
+  Failure _dioFailure(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return const Failure(FailureCode.timeout);
+      case DioExceptionType.connectionError:
+      case DioExceptionType.badCertificate:
+        return const Failure(FailureCode.network);
+      case DioExceptionType.badResponse:
+        final status = error.response?.statusCode ?? 0;
+        if (status == 401 || status == 403) {
+          return const Failure(FailureCode.unauthorized);
+        }
+        if (status == 404) {
+          return const Failure(FailureCode.notFound);
+        }
+        return const Failure(FailureCode.server);
+      case DioExceptionType.cancel:
+      case DioExceptionType.unknown:
+        return const Failure(FailureCode.network);
+    }
+  }
+
+  void _addUserhash(FormData form, String? userhash) {
+    final value = userhash?.trim() ?? '';
+    if (value.isNotEmpty) {
+      form.fields.add(MapEntry('userhash', value));
+    }
+  }
+}
