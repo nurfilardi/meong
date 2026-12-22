@@ -44,7 +44,9 @@ lib/
   l10n/
 ```
 
-Fitur: `onboarding`, `files`, `upload`, `albums`, `share`, `settings`.
+Fitur: `auth`, `onboarding`, `files`, `upload`, `albums`, `share`, `settings`.
+Login catbox wajib sebelum aplikasi dipakai; userhash diambil dari halaman
+Manage Account catbox dan disimpan di secure storage. Password tidak disimpan.
 
 Domain tidak boleh mengimpor data atau presentation.
 
@@ -56,8 +58,10 @@ Domain tidak boleh mengimpor data atau presentation.
 - `core/utils/exif_stripper.dart` — pembuangan metadata foto.
 - `core/utils/formatters.dart` — format ukuran, tanggal, durasi.
 - `core/utils/clipboard_share.dart` — salin dan bagikan.
+- `core/network/catbox_auth_client.dart` — login dan reset password catbox.
+- `core/auth/auth_repository.dart` — sesi login, userhash, username, logout.
 - `core/storage/secure_storage.dart` — userhash dan preferensi aman.
-- `core/storage/app_preferences.dart` — preferensi sambutan, mute, tema.
+- `core/storage/app_preferences.dart` — preferensi sambutan, username, mute, tema.
 - `core/error/failure.dart` — seluruh kode dan pesan error.
 - `design_system/components/` — tombol, sheet, chip, navigasi, tile media.
 
@@ -76,6 +80,15 @@ Balasan berupa teks. Upload sukses berupa URL `https`; selain itu pesan
 error. HTTP 412 `Not signed in!` atau `Userhash supplied doesn't have a user.`
 berarti userhash tidak valid dan dipetakan ke `FailureCode.unauthorized`.
 Userhash tidak boleh dicatat ke log.
+
+Alur akun (tanpa API resmi):
+- Login: `POST user/dologin.php` (`username`, `password`), simpan cookie sesi
+  sementara, buka `user/manage.php`, ambil userhash dari teks
+  `Your userhash is:`, lalu simpan userhash di secure storage dan username
+  saja untuk tampilan. Password tidak pernah disimpan.
+- Lupa password: `POST user/reset_password.php` dengan `email`.
+- Pendaftaran baru memakai reCAPTCHA di halaman resmi `user/register.php`;
+  aplikasi membuka halaman resmi tersebut, bukan mengirim form langsung.
 
 ## Aturan file
 - Maksimum 200 MB; tolak `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.

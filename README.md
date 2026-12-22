@@ -30,10 +30,12 @@ sambutan pertama.
 - Sambutan interaktif kucing dalam kerdus: mata mengikuti sentuhan, kucing
   keluar dari kerdus, isi userhash, seret file, konfeti, dan SFX. Sambutan
   tidak dapat dilewati.
+- Wajib login akun catbox.moe sebelum memakai aplikasi; username ditampilkan,
+  password tidak disimpan, dan lupa password bisa direset dari aplikasi.
 - Tema terang/gelap, mute suara, putar ulang sambutan.
-- Tab **Setting**: userhash catbox, mode tampilan, suara, cadangan JSON, dan
-  **Tentang aplikasi** (paket, versi, pengembang, repositori, Trakteer,
-  Telegram, lisensi).
+- Tab **Setting**: akun catbox (username + keluar), mode tampilan, suara,
+  cadangan JSON, dan **Tentang aplikasi** (paket, versi, pengembang,
+  repositori, Trakteer, Telegram, lisensi).
 - Ikon peluncur, splash native, splash Flutter, dan sambutan memakai maskot
   kucing dalam kerdus yang sama.
 - Animasi spring, transisi halaman fade + slide, dan splash kucing
@@ -45,8 +47,11 @@ sambutan pertama.
 - Ditolak: `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
 - EXIF foto dibuang sebelum upload (foto hingga 50 MB).
 - `userhash` tidak pernah dicatat ke log.
-- Upload tanpa userhash bersifat anonim; hapus remote dan album membutuhkan
-  userhash catbox yang valid.
+- Login memakai akun catbox yang sudah terdaftar; userhash diambil otomatis
+  dari halaman Manage Account catbox lalu disimpan di secure storage.
+- Pendaftaran akun baru dilakukan di halaman resmi catbox.moe karena memakai
+  reCAPTCHA; tautan pendaftaran tersedia di layar masuk.
+- Lupa password mengirim reset ke email akun melalui halaman resmi catbox.
 
 ## Keamanan dan privasi
 
@@ -64,12 +69,13 @@ lib/
   core/           config, error, network, database, storage, audio, utils
   design_system/  tokens, theme, komponen UI
   features/
+    auth/         login wajib + lupa password
     onboarding/   sambutan interaktif + SFX
     files/        riwayat, preview media, detail, download
     upload/       galeri/file/URL upload
     albums/       album catbox + riwayat lokal
     share/        penerima share Android
-    settings/     tampilan, userhash, cadangan, tentang aplikasi
+    settings/     akun, tampilan, cadangan, tentang aplikasi
   l10n/           app_en.arb, app_id.arb
 ```
 

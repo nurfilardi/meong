@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
-import 'package:meong/app/router.dart';
 import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/tokens/motion.dart';
@@ -23,8 +22,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     with SingleTickerProviderStateMixin {
   final _boxKey = GlobalKey();
   final _fileKey = GlobalKey();
-  final _userhashController = TextEditingController();
-  final _userhashFocus = FocusNode();
   late final AnimationController _confetti;
 
   Timer? _typingTimer;
@@ -48,19 +45,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       vsync: this,
       duration: AppMotion.confetti,
     );
-    unawaited(_loadUserhash());
-  }
-
-  Future<void> _loadUserhash() async {
-    try {
-      final hash =
-          (await ref.read(secureStorageProvider).readUserhash())?.trim() ?? '';
-      if (mounted && hash.isNotEmpty && _userhashController.text.isEmpty) {
-        _userhashController.text = hash;
-      }
-    } catch (_) {
-      // Abaikan; pengguna tetap bisa mengisi manual.
-    }
   }
 
   @override
@@ -78,8 +62,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _eatTimer?.cancel();
     _finishTimer?.cancel();
     _confetti.dispose();
-    _userhashController.dispose();
-    _userhashFocus.dispose();
     super.dispose();
   }
 
@@ -127,28 +109,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _type(l10n.onboardingMeow);
   }
 
-  Future<void> _feedUserhash() async {
-    if (_step != 1) return;
-    final l10n = AppLocalizations.of(context);
-    final userhash = _userhashController.text.trim();
-    _userhashFocus.unfocus();
-    if (userhash.isNotEmpty) {
-      try {
-        await ref.read(secureStorageProvider).writeUserhash(userhash);
-        if (mounted) ref.invalidate(userhashProvider);
-      } catch (_) {
-        // Userhash gagal disimpan: sambutan tetap lanjut.
-      }
-    }
-    if (!mounted) return;
-    unawaited(ref.read(sfxPlayerProvider).play(Sfx.swipe));
-    _type(l10n.onboardingHi);
-    setState(() {
-      _step = 2;
-      _dragOffset = Offset.zero;
-    });
-  }
-
   void _onPanUpdate(DragUpdateDetails details) {
     if (_eating) return;
     setState(() => _dragOffset += details.delta);
@@ -164,7 +124,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
   }
 
   void _eat() {
-    if (_step != 2 || _eating) return;
+    if (_step != 1 || _eating) return;
     final l10n = AppLocalizations.of(context);
     final sfx = ref.read(sfxPlayerProvider);
     final box = _boxKey.currentContext?.findRenderObject() as RenderBox?;
@@ -199,15 +159,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _popTimer?.cancel();
     _eatTimer?.cancel();
     _finishTimer?.cancel();
-    await ref.read(appPreferencesProvider).setOnboardingSeen(true);
+    await ref.read(onboardingSeenProvider.notifier).markSeen();
     if (!mounted) return;
-    if (widget.isReplay) {
-      Navigator.of(context).maybePop();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const AppRouter()),
-      );
-    }
+    if (widget.isReplay) Navigator.of(context).maybePop();
   }
 
   @override
@@ -221,12 +175,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       eating: _eating,
       eyeOffset: _eyeOffset,
       dragOffset: _dragOffset,
-      userhashController: _userhashController,
-      userhashFocus: _userhashFocus,
       confetti: _confetti,
       onOpenBox: _openBox,
       onTrackEyes: _trackEyes,
-      onUserhashSubmitted: () => unawaited(_feedUserhash()),
       onEat: _eat,
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,

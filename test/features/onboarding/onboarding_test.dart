@@ -7,7 +7,6 @@ import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
-import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 import 'package:meong/design_system/components/cat_box.dart';
@@ -27,19 +26,6 @@ class _FakePrefs extends AppPreferences {
   }
 }
 
-class _FakeStorage extends SecureStorage {
-  String? userhash;
-
-  @override
-  Future<String?> readUserhash() async => userhash;
-
-  @override
-  Future<void> writeUserhash(String value) async {
-    final trimmed = value.trim();
-    userhash = trimmed.isEmpty ? null : trimmed;
-  }
-}
-
 class _FakeSfx extends SfxPlayer {
   final played = <Sfx>[];
 
@@ -52,15 +38,13 @@ class _FakeSfx extends SfxPlayer {
 Future<void> _pumpFirstRun(
   WidgetTester tester,
   _FakePrefs prefs,
-  _FakeSfx sfx, {
-  _FakeStorage? storage,
-}) async {
+  _FakeSfx sfx,
+) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
-        secureStorageProvider.overrideWithValue(storage ?? _FakeStorage()),
         filesHistoryProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value(const <StoredFile>[]),
         ),
@@ -85,27 +69,19 @@ void main() {
     expect(sfx.played, isEmpty);
   });
 
-  testWidgets('alur lengkap: buka kotak, isi userhash, seret file, konfeti', (
+  testWidgets('alur lengkap: buka kotak, seret file, konfeti', (
     tester,
   ) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
-    final storage = _FakeStorage();
-    await _pumpFirstRun(tester, prefs, sfx, storage: storage);
+    await _pumpFirstRun(tester, prefs, sfx);
 
     await tester.tap(find.byType(CatBox));
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
-    expect(find.text('Paste your catbox userhash (optional)'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Drag a file into the box'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(sfx.played, containsAll(<Sfx>[Sfx.open, Sfx.pop]));
-
-    await tester.enterText(find.byType(TextField), 'hash123');
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hi!'), findsOneWidget);
-    expect(storage.userhash, 'hash123');
-    expect(sfx.played, contains(Sfx.swipe));
 
     await tester.tap(find.byType(DragFileCard));
     await tester.pump();

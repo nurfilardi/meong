@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/design_system/components/cat_box.dart';
-import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/onboarding/presentation/widgets/confetti_overlay.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
-import 'package:meong/features/onboarding/presentation/widgets/onboarding_userhash_field.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 /// Tampilan sambutan: judul, kotak kucing, input userhash / kartu file, konfeti.
@@ -22,12 +20,9 @@ class OnboardingView extends StatelessWidget {
     required this.eating,
     required this.eyeOffset,
     required this.dragOffset,
-    required this.userhashController,
-    required this.userhashFocus,
     required this.confetti,
     required this.onOpenBox,
     required this.onTrackEyes,
-    required this.onUserhashSubmitted,
     required this.onEat,
     required this.onPanUpdate,
     required this.onPanEnd,
@@ -41,57 +36,29 @@ class OnboardingView extends StatelessWidget {
   final bool eating;
   final Offset eyeOffset;
   final Offset dragOffset;
-  final TextEditingController userhashController;
-  final FocusNode userhashFocus;
   final Animation<double> confetti;
   final VoidCallback onOpenBox;
   final void Function(PointerEvent event) onTrackEyes;
-  final VoidCallback onUserhashSubmitted;
   final VoidCallback onEat;
   final GestureDragUpdateCallback onPanUpdate;
   final GestureDragEndCallback onPanEnd;
 
   String _subtitle(AppLocalizations l10n) {
-    return switch (step) {
-      0 => l10n.onboardingTapBox,
-      1 => l10n.onboardingAskUserhash,
-      _ => eating ? l10n.onboardingReady : l10n.onboardingDragFile,
-    };
+    if (step == 0) return l10n.onboardingTapBox;
+    return eating ? l10n.onboardingReady : l10n.onboardingDragFile;
   }
 
   Widget _buildFoot(AppLocalizations l10n) {
-    return switch (step) {
-      0 => const SizedBox.shrink(key: ValueKey('foot-0')),
-      1 => Column(
-        key: const ValueKey('foot-1'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OnboardingUserhashField(
-            controller: userhashController,
-            focusNode: userhashFocus,
-            hint: l10n.onboardingUserhashHint,
-            onSubmitted: onUserhashSubmitted,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: 300,
-            child: MButton(
-              label: l10n.onboardingContinue,
-              onPressed: onUserhashSubmitted,
-            ),
-          ),
-        ],
-      ),
-      _ => DragFileCard(
-        key: fileKey,
-        label: l10n.onboardingFileName,
-        offset: dragOffset,
-        eating: eating,
-        onTap: onEat,
-        onPanUpdate: onPanUpdate,
-        onPanEnd: onPanEnd,
-      ),
-    };
+    if (step == 0) return const SizedBox.shrink(key: ValueKey('foot-0'));
+    return DragFileCard(
+      key: fileKey,
+      label: l10n.onboardingFileName,
+      offset: dragOffset,
+      eating: eating,
+      onTap: onEat,
+      onPanUpdate: onPanUpdate,
+      onPanEnd: onPanEnd,
+    );
   }
 
   @override
@@ -182,7 +149,7 @@ class OnboardingView extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var i = 0; i < 3; i++)
+                        for (var i = 0; i < 2; i++)
                           AnimatedContainer(
                             duration: AppMotion.normal,
                             curve: AppMotion.standard,

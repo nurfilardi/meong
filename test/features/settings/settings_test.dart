@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/app.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/auth/auth_session.dart';
 import 'package:meong/core/config/app_info.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/database/album.dart';
@@ -48,21 +49,9 @@ class _FakeSfx extends SfxPlayer {
 }
 
 class _FakeSettingsActions implements SettingsActions {
-  String? saved;
-  String? cleared;
   bool exportResult = true;
   int? importResult = 2;
   final opened = <String>[];
-
-  @override
-  Future<void> saveUserhash(String value) async {
-    saved = value;
-  }
-
-  @override
-  Future<void> clearUserhash() async {
-    cleared = 'cleared';
-  }
 
   @override
   Future<bool> exportBackup() async => exportResult;
@@ -89,6 +78,9 @@ Future<void> _pump(
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
         settingsActionsProvider.overrideWithValue(actions),
+        authSessionProvider.overrideWith(
+          (ref) async => const AuthSession(username: 'filzdev'),
+        ),
         appInfoProvider.overrideWith(
           (ref) async => const AppInfo(
             packageName: AppConstants.packageName,
@@ -120,6 +112,7 @@ void main() {
     await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
 
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('filzdev'), findsOneWidget);
 
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
@@ -133,12 +126,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(sfx.changes, [true]);
     expect(prefs.mutedValue, isTrue);
-
-    await tester.enterText(find.byType(TextField), 'newhash');
-    await tester.tap(find.text('Save userhash'));
-    await tester.pumpAndSettle();
-    expect(actions.saved, 'newhash');
-    expect(find.text('Userhash saved.'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

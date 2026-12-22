@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/theme_mode_codec.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/auth/auth_repository.dart';
+import 'package:meong/core/auth/auth_session.dart';
 import 'package:meong/core/config/app_info.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/core/config/env.dart';
@@ -12,6 +14,7 @@ import 'package:meong/core/database/app_database.dart';
 import 'package:meong/core/database/drift_albums_repository.dart';
 import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
+import 'package:meong/core/network/catbox_auth_client.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
 import 'package:meong/core/network/file_downloader.dart';
@@ -75,6 +78,37 @@ final catboxClientProvider = Provider<CatboxClient>((ref) {
   return CatboxClient(ref.watch(dioProvider));
 });
 
+final catboxAuthClientProvider = Provider<CatboxAuthClient>((ref) {
+  return CatboxAuthClient();
+});
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepository(
+    ref.watch(catboxAuthClientProvider),
+    ref.watch(secureStorageProvider),
+    ref.watch(appPreferencesProvider),
+  );
+});
+
+final authSessionProvider = FutureProvider<AuthSession?>((ref) async {
+  return ref.watch(authRepositoryProvider).restore();
+});
+
+/// Menandai sambutan sudah selesai tanpa perlu navigasi manual.
+final onboardingSeenProvider = NotifierProvider<OnboardingSeenNotifier, bool>(
+  OnboardingSeenNotifier.new,
+);
+
+class OnboardingSeenNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  Future<void> markSeen() async {
+    state = true;
+    await ref.read(appPreferencesProvider).setOnboardingSeen(true);
+  }
+}
+
 final uploadRepositoryProvider = Provider<UploadRepository>((ref) {
   return UploadRepository(
     ref.watch(catboxClientProvider),
@@ -105,10 +139,7 @@ final albumsActionsProvider = Provider<AlbumsActions>((ref) {
 });
 
 final settingsActionsProvider = Provider<SettingsActions>((ref) {
-  return SettingsActionsRepository(
-    ref.watch(secureStorageProvider),
-    ref.watch(filesRepositoryProvider),
-  );
+  return SettingsActionsRepository(ref.watch(filesRepositoryProvider));
 });
 
 final appInfoProvider = FutureProvider<AppInfo>((ref) async {

@@ -28,6 +28,29 @@ class AppPreferences {
     }
   }
 
+  Future<String> catboxUsername() async {
+    try {
+      return (await _storage.readString(AppConstants.keyCatboxUsername))
+              ?.trim() ??
+          '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> setCatboxUsername(String value) async {
+    try {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) {
+        await _storage.remove(AppConstants.keyCatboxUsername);
+      } else {
+        await _storage.writeString(AppConstants.keyCatboxUsername, trimmed);
+      }
+    } catch (_) {
+      // Abaikan; username hanya pelengkap tampilan.
+    }
+  }
+
   Future<bool> muted() async {
     try {
       return await _storage.readString(AppConstants.keyMuted) == 'true';

@@ -32,6 +32,7 @@ Future<void> bootstrap({required AppEnv env}) async {
         showOnboarding: !seenOnboarding,
         listenForShares: true,
         showSplash: true,
+        requireLogin: true,
       ),
     ),
   );

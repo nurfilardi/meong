@@ -10,23 +10,27 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
 - Mengelola userhash catbox untuk hapus file dan album.
 
 ## Layar utama
-1. **Splash dan sambutan** — maskot kucing dalam kerdus beranimasi konsisten;
+1. **Login wajib** — akun catbox.moe: username + password, lupa password via
+   email, tautan pendaftaran resmi (reCAPTCHA), status loading, dan pesan error.
+   Userhash diambil dari halaman Manage Account setelah login; password tidak
+   disimpan; username ditampilkan di Setting.
+2. **Splash dan sambutan** — maskot kucing dalam kerdus beranimasi konsisten;
    sambutan interaktif: ketuk kerdus, kucing muncul dan mata mengikuti
-   sentuhan, isi userhash, seret file ke kerdus, konfeti, dan SFX. Sambutan
-   tidak dapat dilewati.
-2. **File** — grid masonry sesuai rasio asli media, filter Semua/Foto/Video/
+   sentuhan, seret file ke kerdus, konfeti, dan SFX. Sambutan tidak dapat
+   dilewati.
+3. **File** — grid masonry sesuai rasio asli media, filter Semua/Foto/Video/
    Lain, preview foto/video asli, durasi video/audio, artwork audio bawaan,
    nama file terlihat, dan tombol download di detail.
-3. **Upload** — sumber Galeri (foto + video melalui Android Photo Picker),
+4. **Upload** — sumber Galeri (foto + video melalui Android Photo Picker),
    File, atau URL; progress upload; salin link.
-4. **Detail file** — preview media, pemutar video/audio, metadata, durasi,
+5. **Detail file** — preview media, pemutar video/audio, metadata, durasi,
    download, salin link, bagikan, hapus remote/lokal.
-5. **Album** — daftar album lokal, buat album dari file terpilih, detail dan
+6. **Album** — daftar album lokal, buat album dari file terpilih, detail dan
    hapus catatan lokal.
-6. **Setting** — tema, mute, userhash catbox, ekspor/impor JSON, putar ulang
-   sambutan, dan Tentang aplikasi (paket, versi, developer, repositori,
-   Trakteer, Telegram, lisensi).
-7. **Share Android** — menerima foto, video, file, dan URL dari aplikasi lain
+7. **Setting** — akun catbox (username + keluar), tema, mute, ekspor/impor
+   JSON, putar ulang sambutan, dan Tentang aplikasi (paket, versi, developer,
+   repositori, Trakteer, Telegram, lisensi).
+8. **Share Android** — menerima foto, video, file, dan URL dari aplikasi lain
    untuk diunggah ke Meong.
 
 ## Batasan file

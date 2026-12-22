@@ -4,34 +4,14 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/settings/domain/settings_actions.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Implementasi aksi pengaturan dengan storage, file picker, JSON, dan tautan.
 class SettingsActionsRepository implements SettingsActions {
-  SettingsActionsRepository(this._storage, this._files);
+  SettingsActionsRepository(this._files);
 
-  final SecureStorage _storage;
   final FilesRepository _files;
-
-  @override
-  Future<void> saveUserhash(String value) async {
-    try {
-      await _storage.writeUserhash(value);
-    } catch (_) {
-      throw const Failure(FailureCode.storage);
-    }
-  }
-
-  @override
-  Future<void> clearUserhash() async {
-    try {
-      await _storage.clearUserhash();
-    } catch (_) {
-      throw const Failure(FailureCode.storage);
-    }
-  }
 
   @override
   Future<bool> exportBackup() async {
