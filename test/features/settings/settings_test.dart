@@ -124,12 +124,18 @@ void main() {
     expect(actions.saved, 'newhash');
     expect(find.text('Userhash saved.'), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Export JSON'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Export JSON'));
     await tester.pumpAndSettle();
     expect(find.text('Backup saved.'), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Import JSON'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Import JSON'));
     await tester.pumpAndSettle();
     expect(find.text('2 files imported.'), findsOneWidget);

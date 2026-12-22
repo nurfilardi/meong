@@ -32,19 +32,22 @@ class AlbumFilePicker extends StatelessWidget {
         itemBuilder: (context, index) {
           final file = files[index];
           final selected = selectedUrls.contains(file.url);
-          return CheckboxListTile(
-            dense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-            ),
-            controlAffinity: ListTileControlAffinity.leading,
-            value: selected,
-            onChanged: (_) => onToggle(file.url),
-            title: Text(
-              file.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium,
+          return Material(
+            color: Colors.transparent,
+            child: CheckboxListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              value: selected,
+              onChanged: (_) => onToggle(file.url),
+              title: Text(
+                file.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
           );
         },

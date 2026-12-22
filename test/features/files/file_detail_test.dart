@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/app.dart';
 import 'package:meong/app/di.dart';
+import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_confirm_dialog.dart';
+import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/files/domain/delete_outcome.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
@@ -56,6 +58,9 @@ Future<void> _pumpApp(
           (ref) => Stream<List<StoredFile>>.value(<StoredFile>[_file]),
         ),
         filesActionsProvider.overrideWithValue(actions),
+        albumsProvider.overrideWith(
+          (ref) => Stream<List<Album>>.value(const []),
+        ),
       ],
       child: const MeongApp(),
     ),
