@@ -1,57 +1,146 @@
 # Meong
 
-Klien Android **tidak resmi**, open source (MIT), untuk [catbox.moe](https://catbox.moe).
-Tanpa server sendiri, tanpa iklan, tanpa analytics.
+Meong adalah klien Android **tidak resmi**, open source (MIT), untuk
+[catbox.moe](https://catbox.moe). Aplikasi berjalan langsung di perangkat:
+tanpa server perantara, tanpa iklan, dan tanpa analytics.
 
-Acuan desain: [`meong-mocup.html`](meong-mocup.html).
+Acuan visual: [`meong-mocup.html`](meong-mocup.html).
 
-## Fitur
+## Tentang aplikasi
 
-- Upload file (galeri, file, URL) dengan progress dan salin link
-- Riwayat upload lokal (SQLite/drift), ekspor & impor JSON
-- Grid file + filter Semua / Foto / Video / Lain
-- Detail file: preview, salin link, bagikan, hapus
-- Album
-- Sambutan sekali tampil (nama, kotak kucing, konfeti) + SFX
-- Terima share dari aplikasi lain langsung ke Meong
-- Mode gelap, mute, userhash catbox, putar ulang sambutan
+Meong menyimpan riwayat upload secara lokal, menampilkan media dari URL asli,
+dan mengelola akun catbox lewat userhash yang disimpan aman di perangkat.
+Maskot aplikasi adalah kucing dalam kerdus yang muncul di ikon, splash, dan
+sambutan pertama.
 
-## Batasan file
+### Fitur
 
-- Maksimum **200 MB**
-- Ditolak: `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`
-- EXIF foto dibuang sebelum upload
-- `userhash` tidak pernah di-log
+- Upload dari **Galeri** (foto + video lewat Android Photo Picker), **File**,
+  atau **URL**, lengkap dengan progress upload.
+- Riwayat upload lokal berbasis SQLite/drift, bisa diekspor dan diimpor JSON.
+- Grid masonry bergaya Pinterest sesuai rasio asli foto/video, dengan cache
+  gambar disk/memori, placeholder stabil, dan fade-in halus.
+- Foto tampil langsung dari URL; video bisa diputar di dalam aplikasi dengan
+  durasi; audio memiliki artwork bawaan, durasi, dan pemutar; file lain
+  menampilkan ekstensi dan nama file.
+- Tombol **Download** untuk semua jenis file di halaman detail.
+- Detail file: salin link, bagikan, hapus remote/lokal.
+- Album catbox yang tercatat di riwayat lokal.
+- Menerima share foto, video, file, dan URL dari aplikasi lain.
+- Sambutan interaktif kucing dalam kerdus: mata mengikuti sentuhan, kucing
+  keluar dari kerdus, isi userhash, seret file, konfeti, dan SFX. Sambutan
+  tidak dapat dilewati.
+- Tema terang/gelap, mute suara, putar ulang sambutan.
+- Tab **Setting**: userhash catbox, mode tampilan, suara, cadangan JSON, dan
+  **Tentang aplikasi** (paket, versi, pengembang, repositori, Trakteer,
+  Telegram, lisensi).
+- Ikon peluncur, splash native, splash Flutter, dan sambutan memakai maskot
+  kucing dalam kerdus yang sama.
+- Animasi spring, transisi halaman fade + slide, dan splash kucing
+  keluar-masuk kerdus yang halus.
+
+### Batasan file
+
+- Ukuran maksimum **200 MB**.
+- Ditolak: `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
+- EXIF foto dibuang sebelum upload (foto hingga 50 MB).
+- `userhash` tidak pernah dicatat ke log.
+- Upload tanpa userhash bersifat anonim; hapus remote dan album membutuhkan
+  userhash catbox yang valid.
+
+## Keamanan dan privasi
+
+- `userhash` disimpan di secure storage perangkat, bukan di database riwayat.
+- Tidak ada analytics, tracking, iklan, atau server milik aplikasi.
+- File hanya dikirim ke `catbox.moe` saat upload; preview dan unduhan memakai
+  URL file catbox secara langsung.
+- Keystore rilis tidak pernah disimpan di repositori.
+
+## Arsitektur
+
+```text
+lib/
+  app/            aplikasi, router, DI, splash
+  core/           config, error, network, database, storage, audio, utils
+  design_system/  tokens, theme, komponen UI
+  features/
+    onboarding/   sambutan interaktif + SFX
+    files/        riwayat, preview media, detail, download
+    upload/       galeri/file/URL upload
+    albums/       album catbox + riwayat lokal
+    share/        penerima share Android
+    settings/     tampilan, userhash, cadangan, tentang aplikasi
+  l10n/           app_en.arb, app_id.arb
+```
+
+Prinsip utama:
+
+- Fitur tidak saling mengimpor; komponen bersama berada di `core/` atau
+  `design_system/`.
+- UI tidak mengakses jaringan, database, atau storage secara langsung;
+  semuanya lewat provider Riverpod.
+- Warna, jarak, radius, dan durasi hanya memakai token `design_system/tokens`.
+- Semua teks tampil berasal dari l10n (`en` dan `id`).
+- Akses API catbox terpusat di `core/network/catbox_client.dart`.
+- File generated (`*.g.dart`, `lib/l10n/generated/`) tidak di-commit.
+
+Detail arsitektur: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Stack
 
-Flutter 3.50.4 / Dart 3.14.4, Riverpod, Dio, drift, file_picker,
-flutter_secure_storage, share_plus, receive_sharing_intent, flutter_svg,
-audioplayers, image, intl, path_provider.
+Flutter 3.50.4 / Dart 3.14.4, Material UI
+(`package:material_ui/material_ui.dart`), Riverpod, Dio, drift,
+flutter_secure_storage, file_picker, image_picker, share_plus,
+receive_sharing_intent, video_player, audioplayers, cached_network_image,
+flutter_staggered_grid_view, flutter_svg, image, intl, path_provider,
+package_info_plus, url_launcher.
 
-Material UI diimpor dari `package:material_ui/material_ui.dart`.
+## API catbox.moe
 
-## Alur kerja (CI)
+Semua request dikirim sebagai `POST multipart` ke
+`https://catbox.moe/user/api.php`:
 
-Repo ini dikembangkan di lingkungan pengembangan: **tidak ada build lokal**. Semua codegen,
-l10n, analyze, test, dan build APK berjalan di GitHub Actions.
+- `fileupload`: `reqtype`, `fileToUpload`, `userhash` (opsional)
+- `urlupload`: `reqtype`, `url`, `userhash` (opsional)
+- `deletefiles`: `reqtype`, `userhash`, `files` (dipisah spasi)
+- `createalbum`: `reqtype`, `userhash`, `title`, `desc`, `files`
 
-```bash
-git add -A
-git commit -m "..."
-git push
-gh run watch
-# jika gagal:
-gh run view --log-failed
-```
+Balasan berupa teks. Upload sukses mengembalikan URL `https`; selain itu
+berupa pesan error. Respons error HTTP 412 catbox (`Not signed in!`,
+`Userhash supplied doesn't have a user.`) dipetakan menjadi error userhash
+yang jelas.
 
-`ci.yml` menjalankan: `flutter create --platforms=android`, patch Android,
-`pub get`, `build_runner`, `gen-l10n`, `analyze`, `test`, build APK release
-(`lib/main_prod.dart`), lalu upload artifact `meong-apk`.
+Dokumentasi internal: [`docs/API_CATBOX.md`](docs/API_CATBOX.md).
 
-`android/` dan file generate (`*.g.dart`, `lib/l10n/generated/`) tidak di-commit.
+## Desain
 
-## Menjalankan lokal (opsional, butuh Flutter 3.50.4)
+- Terang: bg `#F6F1EA`, card `#FFFDF9`, teks `#2B1D14`, aksen `#0F6B70`,
+  butter `#F4D58D`, coral `#E8806A`, lavender `#C9BFE8`.
+- Gelap: bg `#17110D`, card `#241B15`, teks `#F6F1EA`, aksen `#63C5C0`.
+- Sudut 16–24, teks ringkas, thumbnail menjadi fokus.
+- Tidak memakai neobrutalism, gradasi ungu, glow, atau emoji sebagai ikon.
+
+## Build dan rilis
+
+`android/` dibuat oleh pipeline, dipatch dengan
+`scripts/patch_android.py`, dan tidak di-commit. Pipeline juga mengaktifkan R8
+(`isMinifyEnabled` + `isShrinkResources`) serta signing release.
+
+Workflow:
+
+- `.github/workflows/ci.yml` pada setiap push/PR: membuat proyek Android,
+  patch manifest/resources/ikon, `pub get`, `build_runner`, `gen-l10n`,
+  `analyze`, `test`, build APK release (`lib/main_prod.dart`), lalu mengunggah
+  artifact `meong-apk`.
+- `.github/workflows/release.yml` pada tag `v*`: membangun APK release dan
+  menerbitkannya ke GitHub Releases.
+
+Signing release memakai GitHub Secrets (`ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+Tidak ada fallback signing debug. Keystore dan `key.properties` tidak boleh
+di-commit.
+
+Menjalankan proyek secara lokal (opsional, Flutter 3.50.4):
 
 ```bash
 flutter pub get
@@ -59,52 +148,6 @@ dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 flutter run -t lib/main_dev.dart
 ```
-
-## Signing APK (agar bisa update)
-
-Buat keystore sekali saja (simpan aman, jangan commit):
-
-```bash
-keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
-  -validity 10000 -alias meong
-base64 -w0 upload-keystore.jks > keystore.b64
-```
-
-Tambahkan ke GitHub Secrets repo:
-
-```bash
-gh secret set ANDROID_KEYSTORE_BASE64 < keystore.b64
-gh secret set ANDROID_KEYSTORE_PASSWORD
-gh secret set ANDROID_KEY_ALIAS
-gh secret set ANDROID_KEY_PASSWORD
-```
-
-CI mendekode keystore ke `android/app/upload-keystore.jks` dan menulis
-`android/key.properties`. Build release wajib memakai signing release (tidak
-ada fallback debug) dan R8 (`isMinifyEnabled` + `isShrinkResources`) aktif
-dengan aturan di `android/app/proguard-rules.pro`.
-
-## Rilis
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-`release.yml` membangun APK dan mengunggahnya ke GitHub Releases.
-
-## Struktur
-
-```
-lib/
-  app/            app, router, di
-  core/           config, error, network, database, storage, audio, utils
-  design_system/  tokens, theme, components
-  features/       onboarding, files, upload, albums, share, settings
-  l10n/           app_en.arb, app_id.arb
-```
-
-Detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Lisensi
 

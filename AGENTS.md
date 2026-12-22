@@ -1,110 +1,124 @@
-# AGENTS.md — Aturan Kerja Meong
+# AGENTS.md — Panduan Kode Meong
 
-## Lingkungan (wajib)
-- Kerja di lingkungan pengembangan (Android). lingkungan HANYA untuk menulis kode, git, dan gh.
-- JANGAN jalankan `flutter`, `dart`, `gradle`, atau `build_runner` secara lokal.
-- JANGAN pakai `/tmp`.
-- Build, codegen, l10n, analyze, test: semua di GitHub Actions.
-- File hasil generate (`*.g.dart`, `lib/l10n/generated/`) tidak ditulis manual dan tidak di-commit.
-- Alur: tulis kode > commit > push > `gh run watch` > kalau gagal `gh run view --log-failed` > perbaiki > ulangi.
-- Jangan bilang selesai sebelum CI hijau.
+Dokumen ini menjelaskan arsitektur, standar kode, dan alur verifikasi proyek
+Meong.
 
-## Alur kerja otonom
-- Setelah CI tiap tahap hijau: commit, push, lalu LANGSUNG lanjut ke tahap berikutnya sampai tahap 6 tanpa minta izin.
-- Beri laporan singkat tiap tahap. Jangan berhenti menunggu balasan.
-- Keputusan kecil (nama file, versi paket, detail UI) diputuskan sendiri dan dicatat di `docs/DECISIONS.md`.
-- Update `docs/PROGRESS.md` setiap tahap selesai.
-- Kalau sesi terputus: baca `PROMPT.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, lalu lanjutkan dari tahap terakhir yang belum hijau.
+## Prinsip aplikasi
+- Aplikasi Android Flutter tidak resmi (MIT) untuk catbox.moe.
+- Tanpa server aplikasi, iklan, analytics, atau tracking.
+- Data riwayat disimpan lokal dengan drift; userhash disimpan di secure
+  storage.
+- Semua tampilan mengikuti design system Meong dan teks berasal dari l10n.
 
-## Kapan bertanya ke user
-Bertanya HANYA jika:
-- ada dua pilihan yang benar-benar membingungkan dan sulit diubah
-- butuh akun, token, secret, atau keystore dari user
-- akan menghapus data atau force push
-- CI gagal 3 kali berturut-turut dengan error yang sama
+## Verifikasi perubahan
+- `*.g.dart` dan `lib/l10n/generated/` adalah file generated dan tidak
+  ditulis manual atau di-commit.
+- Codegen, l10n, analyze, test, dan build APK diverifikasi melalui GitHub
+  Actions (`ci.yml`).
+- Perubahan dianggap selesai setelah CI hijau.
+- Jika CI gagal, periksa log job yang gagal, perbaiki akar masalah, lalu
+  ulangi.
+- Keputusan teknis kecil dicatat di `docs/DECISIONS.md`; status pekerjaan
+  dicatat di `docs/PROGRESS.md`.
 
-## Aturan modular (wajib)
-- Apa pun yang dipakai 2 kali atau lebih HARUS punya file sendiri.
-- Cek dulu apakah sudah ada sebelum membuat yang baru.
-- Satu file satu tanggung jawab, maksimal sekitar 200 baris.
-- UI tidak boleh memanggil dio, database, atau storage langsung.
-- Dependensi lewat riverpod, bukan membuat instance di widget.
-- Fitur tidak saling impor. Yang dipakai bersama pindah ke `core/` atau `design_system/`.
-- Warna, jarak, radius, durasi: hanya dari `design_system/tokens`.
-- Teks tampil: hanya dari l10n.
-
-## File khusus yang wajib ada
-- `core/network/catbox_client.dart` : semua panggilan API
-- `core/audio/sfx_player.dart` : semua suara + mute
-- `core/utils/file_validator.dart` : ukuran dan tipe file
-- `core/utils/exif_stripper.dart` : buang metadata
-- `core/utils/formatters.dart` : ukuran, tanggal
-- `core/utils/clipboard_share.dart` : salin dan bagikan
-- `core/storage/secure_storage.dart` : userhash
-- `core/error/failure.dart` : semua pesan error
-- `design_system/components/` : tombol, sheet, chip, nav, tile
+## Aturan modular
+- Sesuatu yang dipakai dua kali atau lebih harus memiliki file sendiri.
+- Cek komponen yang sudah ada sebelum membuat yang baru.
+- Satu file satu tanggung jawab, sekitar 200 baris.
+- UI tidak boleh memanggil Dio, database, atau storage secara langsung.
+- Dependensi diakses lewat Riverpod; widget tidak membuat instance layanan
+  sendiri.
+- Fitur tidak saling mengimpor. Bagian bersama berada di `core/` atau
+  `design_system/`.
+- Warna, jarak, radius, dan durasi hanya dari `design_system/tokens`.
+- Teks tampil hanya dari l10n.
+- Jangan membuat file kosong atau file yang tidak digunakan.
 
 ## Struktur
-```
+```text
 lib/
-  app/            app, router, di
+  app/            app, router, DI, splash
   core/           config, error, network, database, storage, audio, utils
   design_system/  tokens, theme, components
   features/<nama>/{data,domain,presentation}
   l10n/
 ```
-Fitur: onboarding, files, upload, albums, share, settings.
-Domain tidak boleh impor data atau presentation.
-Jangan buat file kosong yang tidak dipakai.
+
+Fitur: `onboarding`, `files`, `upload`, `albums`, `share`, `settings`.
+
+Domain tidak boleh mengimpor data atau presentation.
+
+## File inti
+- `core/network/catbox_client.dart` — semua panggilan API catbox.
+- `core/network/file_downloader.dart` — unduhan file ke perangkat.
+- `core/audio/sfx_player.dart` — suara aplikasi dan mute.
+- `core/utils/file_validator.dart` — validasi ukuran, tipe, kategori.
+- `core/utils/exif_stripper.dart` — pembuangan metadata foto.
+- `core/utils/formatters.dart` — format ukuran, tanggal, durasi.
+- `core/utils/clipboard_share.dart` — salin dan bagikan.
+- `core/storage/secure_storage.dart` — userhash dan preferensi aman.
+- `core/storage/app_preferences.dart` — preferensi sambutan, mute, tema.
+- `core/error/failure.dart` — seluruh kode dan pesan error.
+- `design_system/components/` — tombol, sheet, chip, navigasi, tile media.
 
 ## API catbox.moe
-POST multipart `https://catbox.moe/user/api.php`
+
+Dokumentasi resmi: `https://catbox.moe/tools.php`.
+
+`POST multipart` ke `https://catbox.moe/user/api.php`:
+
 - `fileupload`: `reqtype`, `fileToUpload`, `userhash` (opsional)
 - `urlupload`: `reqtype`, `url`, `userhash` (opsional)
 - `deletefiles`: `reqtype`, `userhash`, `files` (dipisah spasi)
 - `createalbum`: `reqtype`, `userhash`, `title`, `desc`, `files`
 
-Balasan teks. Upload sukses = URL `https`. Selain itu error.
+Balasan berupa teks. Upload sukses berupa URL `https`; selain itu pesan
+error. HTTP 412 `Not signed in!` atau `Userhash supplied doesn't have a user.`
+berarti userhash tidak valid dan dipetakan ke `FailureCode.unauthorized`.
+Userhash tidak boleh dicatat ke log.
 
 ## Aturan file
-- Maks 200 MB. Tolak `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
-- Buang EXIF foto sebelum upload.
-- `userhash` tidak boleh di-log.
-- Riwayat lokal (drift), bisa ekspor/impor JSON.
+- Maksimum 200 MB; tolak `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
+- EXIF foto dibuang sebelum upload.
+- Riwayat lokal memakai drift dan mendukung ekspor/impor JSON.
+- Galeri memakai `image_picker` (Android Photo Picker); File memakai
+  `file_picker`.
+- Media di grid/detail memakai URL asli, cache gambar, dan durasi video/audio.
 
 ## Stack
-riverpod, dio, drift, file_picker, flutter_secure_storage, share_plus,
-receive_sharing_intent, flutter_svg, audioplayers, image, intl, path_provider.
-Flutter 3.50.4 / Dart 3.14.4. Material UI diimpor dari `package:material_ui/material_ui.dart`.
-Pakai versi stabil terbaru yang saling cocok (lihat `pubspec.yaml`).
+Riverpod, Dio, drift, file_picker, image_picker, flutter_secure_storage,
+share_plus, receive_sharing_intent, video_player, audioplayers,
+cached_network_image, flutter_staggered_grid_view, flutter_svg, image, intl,
+path_provider, package_info_plus, url_launcher.
+
+Flutter 3.50.4 / Dart 3.14.4. Material UI diimpor dari
+`package:material_ui/material_ui.dart`. Gunakan versi stabil yang saling
+cocok (lihat `pubspec.yaml`).
 
 ## Desain
-Terang: bg `#F6F1EA`, card `#FFFDF9`, teks `#2B1D14`, aksen `#0F6B70`,
-butter `#F4D58D`, coral `#E8806A`, lavender `#C9BFE8`.
-Gelap: bg `#17110D`, card `#241B15`, teks `#F6F1EA`, aksen `#63C5C0`.
-Sudut 16–24, teks sedikit, thumbnail jadi fokus.
-DILARANG: neobrutalism, gradasi ungu, glow, emoji sebagai ikon.
-Acuan desain: `meong-mocup.html`.
+- Terang: bg `#F6F1EA`, card `#FFFDF9`, teks `#2B1D14`, aksen `#0F6B70`,
+  butter `#F4D58D`, coral `#E8806A`, lavender `#C9BFE8`.
+- Gelap: bg `#17110D`, card `#241B15`, teks `#F6F1EA`, aksen `#63C5C0`.
+- Sudut 16–24, teks ringkas, thumbnail menjadi fokus.
+- Dilarang: neobrutalism, gradasi ungu, glow, emoji sebagai ikon.
+- Acuan visual: `meong-mocup.html`.
+- Maskot kucing dalam kerdus dipakai konsisten di ikon, splash, dan sambutan.
 
 ## GitHub Actions
-- `ci.yml` tiap push: flutter create android (jika belum ada), patch android, pub get, build_runner, gen-l10n, analyze, test, build apk release (`lib/main_prod.dart`), upload artifact.
-- `release.yml` tag `v*`: APK ke GitHub Releases.
-- Signing: keystore dari GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) supaya APK bisa di-update. Jangan commit keystore.
+- `ci.yml` pada push/PR: membuat Android platform, patch Android, `pub get`,
+  `build_runner`, `gen-l10n`, `analyze`, `test`, build APK release
+  (`lib/main_prod.dart`), upload artifact.
+- `release.yml` pada tag `v*`: build APK release dan publikasi GitHub
+  Releases.
+- Signing release memakai GitHub Secrets (`ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+  Tidak ada fallback signing debug. Keystore tidak boleh di-commit.
+- R8 (`isMinifyEnabled` + `isShrinkResources`) aktif untuk release.
 
 ## Keamanan
-- Jangan jalankan command berbahaya tanpa alasan.
-- Jangan hapus database/project/file massal.
-- Jangan `git reset --hard` tanpa izin eksplisit.
-- Jangan ekspos/log API key, token, password, cookie, secret, atau userhash.
-- Jangan ubah `.env` (proyek ini tidak memakai `.env`).
-- Sebelum operasi destructive, minta persetujuan user.
-
-## Urutan kerja
-1. Kerangka + CI sampai hijau
-2. Design system
-3. Upload + riwayat
-4. Detail + hapus
-5. Sambutan + SFX
-6. Album + share + akun
-
-Tulis file lengkap, bukan potongan.
+- Jangan mengekspos atau mencatat API key, token, password, cookie, secret,
+  atau userhash.
+- Jangan mengubah `.env` (proyek tidak memakai `.env`).
+- Jangan melakukan operasi destruktif (hapus data massal, `git reset --hard`,
+  force push, rewrite history) tanpa persetujuan eksplisit.
+- Jangan meng-commit keystore atau file konfigurasi signing.

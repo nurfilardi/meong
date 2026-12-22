@@ -1,111 +1,72 @@
-# Meong
-Aplikasi Android (Flutter): klien TIDAK RESMI, open source (MIT),
-untuk catbox.moe. Tanpa server sendiri, iklan, atau analytics.
-Acuan desain dan alur: meong-mockup.html.
+# Meong — Ringkasan Produk
 
-## ATURAN LINGKUNGAN (wajib)
-Kamu bekerja di lingkungan pengembangan (Android). lingkungan HANYA untuk menulis kode,
-git, dan gh.
-- JANGAN jalankan flutter, dart, gradle, atau build_runner di lokal.
-- JANGAN pakai /tmp.
-- Build, codegen, l10n, analyze, test: semua di GitHub Actions.
-- File hasil generate (*.g.dart) tidak ditulis manual.
-Alur: tulis kode > commit > push > `gh run watch` >
-kalau gagal `gh run view --log-failed` > perbaiki > ulangi.
-Jangan bilang selesai sebelum CI hijau.
+Aplikasi Android Flutter tidak resmi (MIT) untuk catbox.moe. Berjalan langsung
+di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
 
-## ATURAN MODULAR (wajib)
-- Apa pun yang dipakai 2 kali atau lebih HARUS punya file sendiri.
-- Cek dulu apakah sudah ada sebelum membuat yang baru.
-- Satu file satu tanggung jawab, maksimal sekitar 200 baris.
-- UI tidak boleh memanggil dio, database, atau storage langsung.
-- Dependensi lewat riverpod, bukan membuat instance di widget.
-- Fitur tidak saling impor. Yang dipakai bersama pindah ke core/
-  atau design_system/.
-- Warna, jarak, radius, durasi: hanya dari design_system/tokens.
-- Teks tampil: hanya dari l10n.
+## Tujuan
+- Upload file ke catbox.moe dengan cepat dan aman.
+- Menyimpan riwayat upload secara lokal.
+- Menampilkan foto, video, audio, dan file lain dengan pengalaman yang rapi.
+- Mengelola userhash catbox untuk hapus file dan album.
 
-File khusus yang wajib ada:
-- core/network/catbox_client.dart : semua panggilan API
-- core/audio/sfx_player.dart : semua suara + mute
-- core/utils/file_validator.dart : ukuran dan tipe file
-- core/utils/exif_stripper.dart : buang metadata
-- core/utils/formatters.dart : ukuran, tanggal
-- core/utils/clipboard_share.dart : salin dan bagikan
-- core/storage/secure_storage.dart : userhash
-- core/error/failure.dart : semua pesan error
-- design_system/components/ : tombol, sheet, chip, nav, tile
+## Layar utama
+1. **Splash dan sambutan** — maskot kucing dalam kerdus beranimasi konsisten;
+   sambutan interaktif: ketuk kerdus, kucing muncul dan mata mengikuti
+   sentuhan, isi userhash, seret file ke kerdus, konfeti, dan SFX. Sambutan
+   tidak dapat dilewati.
+2. **File** — grid masonry sesuai rasio asli media, filter Semua/Foto/Video/
+   Lain, preview foto/video asli, durasi video/audio, artwork audio bawaan,
+   nama file terlihat, dan tombol download di detail.
+3. **Upload** — sumber Galeri (foto + video melalui Android Photo Picker),
+   File, atau URL; progress upload; salin link.
+4. **Detail file** — preview media, pemutar video/audio, metadata, durasi,
+   download, salin link, bagikan, hapus remote/lokal.
+5. **Album** — daftar album lokal, buat album dari file terpilih, detail dan
+   hapus catatan lokal.
+6. **Setting** — tema, mute, userhash catbox, ekspor/impor JSON, putar ulang
+   sambutan, dan Tentang aplikasi (paket, versi, developer, repositori,
+   Trakteer, Telegram, lisensi).
+7. **Share Android** — menerima foto, video, file, dan URL dari aplikasi lain
+   untuk diunggah ke Meong.
 
-## Struktur
-lib/
-  app/            app, router, di
-  core/           config, error, network, database, storage,
-                  audio, utils
-  design_system/  tokens, theme, components
-  features/<nama>/{data,domain,presentation}
-  l10n/
-Fitur: onboarding, files, upload, albums, share, settings.
-Domain tidak boleh impor data atau presentation.
-Jangan buat file kosong yang tidak dipakai.
+## Batasan file
+- Maksimum 200 MB.
+- Ekstensi ditolak: `.exe`, `.scr`, `.cpl`, `.doc*`, `.jar`.
+- EXIF foto dibuang sebelum upload (hingga 50 MB).
+- Userhash tidak pernah dicatat ke log.
+- Upload tanpa userhash bersifat anonim; hapus remote dan album membutuhkan
+  userhash valid.
 
-## API
-POST multipart https://catbox.moe/user/api.php
-- fileupload: reqtype, fileToUpload, userhash (opsional)
-- urlupload: reqtype, url, userhash (opsional)
-- deletefiles: reqtype, userhash, files (dipisah spasi)
-- createalbum: reqtype, userhash, title, desc, files
-Balasan teks. Upload sukses = URL https, selain itu error.
+## API catbox.moe
+`POST multipart` ke `https://catbox.moe/user/api.php`:
 
-## Aturan file
-- Maks 200 MB. Tolak .exe .scr .cpl .doc* .jar.
-- Buang EXIF foto sebelum upload.
-- userhash tidak boleh di-log.
-- Riwayat lokal (drift), bisa ekspor/impor JSON.
+- `fileupload`: `reqtype`, `fileToUpload`, `userhash` (opsional)
+- `urlupload`: `reqtype`, `url`, `userhash` (opsional)
+- `deletefiles`: `reqtype`, `userhash`, `files` (dipisah spasi)
+- `createalbum`: `reqtype`, `userhash`, `title`, `desc`, `files`
 
-## Stack
-riverpod, dio, drift, file_picker, flutter_secure_storage,
-share_plus, receive_sharing_intent, flutter_svg, audioplayers.
-Pakai versi stabil terbaru yang saling cocok.
+Balasan berupa teks; upload sukses mengembalikan URL `https`. Respons error
+HTTP 412 catbox dipetakan ke `FailureCode.unauthorized`.
 
 ## Desain
-Terang: bg #F6F1EA, card #FFFDF9, teks #2B1D14, aksen #0F6B70,
-butter #F4D58D, coral #E8806A, lavender #C9BFE8.
-Gelap: bg #17110D, card #241B15, teks #F6F1EA, aksen #63C5C0.
-Sudut 16-24, teks sedikit, thumbnail jadi fokus.
-DILARANG: neobrutalism, gradasi ungu, glow, emoji sebagai ikon.
+- Terang: bg `#F6F1EA`, card `#FFFDF9`, teks `#2B1D14`, aksen `#0F6B70`,
+  butter `#F4D58D`, coral `#E8806A`, lavender `#C9BFE8`.
+- Gelap: bg `#17110D`, card `#241B15`, teks `#F6F1EA`, aksen `#63C5C0`.
+- Sudut 16–24, teks ringkas, thumbnail menjadi fokus.
+- Dilarang: neobrutalism, gradasi ungu, glow, emoji sebagai ikon.
+- Acuan visual: `meong-mocup.html`.
 
-## Layar
-1. Sambutan (sekali): sapaan sesuai jam, ketuk kotak, kucing
-   muncul (mata ikut jari), isi nama, seret file, konfeti, Lewati.
-2. File: grid + filter Semua/Foto/Video/Lain.
-3. Upload (bottom sheet): Galeri/File/URL, persen, salin link.
-4. Detail: preview, salin, bagikan, hapus.
-5. Album.
-6. Akun: userhash, mode gelap, mute, putar ulang sambutan.
-Plus: menu Share Android langsung ke Meong.
+## Stack
+Flutter 3.50.4 / Dart 3.14.4, Riverpod, Dio, drift, file_picker, image_picker,
+flutter_secure_storage, share_plus, receive_sharing_intent, video_player,
+audioplayers, cached_network_image, flutter_staggered_grid_view, flutter_svg,
+image, intl, path_provider, package_info_plus, url_launcher.
 
-## SFX (assets/sfx, CC0 sfxmint.com)
-open (kotak dibuka, 0 dtk), pop (kucing, +0.3), swipe (nama
-dikirim), success (file ditelan, +0.35). Format mp3.
-Kalau file belum ada, diam saja, jangan crash.
-
-## GitHub Actions
-ci.yml (tiap push): 
-1. flutter create --platforms=android . (kalau android/ belum ada)
-2. python scripts/patch_android.py (izin INTERNET, intent share,
-   nama app, signing)
-3. pub get, build_runner, gen-l10n
-4. analyze, test
-5. build apk --release -t lib/main_prod.dart, upload artifact
-release.yml (tag v*): APK ke GitHub Releases.
-Signing: keystore dari GitHub Secrets supaya APK bisa di-update.
-Jangan commit keystore. Tulis cara membuatnya di README.
-
-## Urutan kerja
-1. Kerangka + CI sampai hijau
-2. Design system
-3. Upload + riwayat
-4. Detail + hapus
-5. Sambutan + SFX
-6. Album + share
-Tulis file lengkap, bukan potongan.
+## Arsitektur dan kualitas
+- Feature-first: `features/<nama>/{data,domain,presentation}`.
+- Komponen bersama di `core/` dan `design_system/`.
+- UI hanya lewat provider; jaringan terpusat di `core/network/`.
+- Token desain untuk warna, jarak, radius, durasi; teks dari l10n.
+- File generated (`*.g.dart`, `lib/l10n/generated/`) tidak di-commit.
+- Verifikasi perubahan melalui pipeline GitHub Actions (analyze, test, build
+  APK release dengan R8 dan signing release).
