@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
@@ -88,21 +89,18 @@ class FilesPage extends ConsumerWidget {
                   if (visible.isEmpty) {
                     return _NoMatch(label: l10n.filesNoMatch);
                   }
-                  return GridView.builder(
+                  return MasonryGridView.count(
                     padding: const EdgeInsets.only(
                       bottom: AppSpacing.bottomClearance,
                     ),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: AppSpacing.md,
-                          crossAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.86,
-                        ),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: AppSpacing.md,
+                    crossAxisSpacing: AppSpacing.md,
                     itemCount: visible.length,
                     itemBuilder: (context, index) {
                       final file = visible[index];
                       return FileTile(
+                        url: file.url,
                         name: file.name,
                         sizeLabel: file.sizeBytes > 0
                             ? Formatters.bytes(file.sizeBytes, locale: locale)

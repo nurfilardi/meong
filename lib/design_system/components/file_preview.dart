@@ -1,87 +1,109 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:meong/design_system/tokens/colors.dart';
-import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:meong/design_system/tokens/typography.dart';
+import 'package:meong/design_system/components/audio_artwork.dart';
+import 'package:meong/design_system/components/other_file_artwork.dart';
+import 'package:meong/design_system/components/remote_image.dart';
+import 'package:meong/design_system/components/video_thumbnail.dart';
 
 enum FileVisualKind { image, video, audio, other }
 
-/// Preview visual file; dipakai di grid dan detail.
-class FilePreview extends StatelessWidget {
-  const FilePreview({super.key, required this.kind, this.extension});
+/// Preview media asli untuk grid: foto, frame video, atau artwork bawaan.
+class FilePreview extends StatefulWidget {
+  const FilePreview({
+    super.key,
+    required this.url,
+    required this.kind,
+    this.extension,
+  });
 
+  final String url;
   final FileVisualKind kind;
   final String? extension;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
+  State<FilePreview> createState() => _FilePreviewState();
+}
 
-    return switch (kind) {
-      FileVisualKind.image => Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: palette.coral),
-          Align(
-            alignment: const Alignment(-0.35, -0.2),
-            child: Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: palette.butter,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Align(
-            alignment: const Alignment(0, 1.6),
-            child: Transform.rotate(
-              angle: -0.14,
-              child: FractionallySizedBox(
-                widthFactor: 1.5,
-                heightFactor: 0.55,
-                child: ColoredBox(color: palette.accent),
-              ),
-            ),
-          ),
-        ],
+class _FilePreviewState extends State<FilePreview> {
+  AudioPlayer? _audio;
+  StreamSubscription<Duration>? _durationSub;
+  Duration? _audioDuration;
+
+  @override
+  void initState() {
+    super.initState();
+    _startMedia();
+  }
+
+  @override
+  void didUpdateWidget(covariant FilePreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url || oldWidget.kind != widget.kind) {
+      _disposeMedia();
+      _audioDuration = null;
+      _startMedia();
+    }
+  }
+
+  void _startMedia() {
+    if (widget.kind == FileVisualKind.audio) _startAudio();
+  }
+
+  void _startAudio() {
+    try {
+      final player = AudioPlayer();
+      _audio = player;
+      _durationSub = player.onDurationChanged.listen(
+        (duration) {
+          if (mounted && identical(_audio, player)) {
+            setState(() => _audioDuration = duration);
+          }
+        },
+        onError: (_) {},
+      );
+      unawaited(player.setSourceUrl(widget.url).catchError((_) {}));
+    } catch (_) {
+      // Audio tidak tersedia: artwork tetap tampil tanpa durasi.
+    }
+  }
+
+  void _disposeMedia() {
+    _durationSub?.cancel();
+    _durationSub = null;
+    final audio = _audio;
+    _audio = null;
+    if (audio != null) unawaited(audio.dispose().catchError((_) {}));
+  }
+
+  @override
+  void dispose() {
+    _disposeMedia();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (widget.kind) {
+      FileVisualKind.image => RemoteImage(
+        url: widget.url,
+        fit: BoxFit.cover,
+        initialAspectRatio: 0.75,
+        minAspectRatio: 0.55,
+        maxAspectRatio: 1.9,
       ),
-      FileVisualKind.video => ColoredBox(
-        color: palette.lavender,
-        child: Center(
-          child: Icon(Icons.play_arrow_rounded, size: 44, color: palette.ink),
+      FileVisualKind.video => VideoThumbnail(url: widget.url),
+      FileVisualKind.audio => AspectRatio(
+        aspectRatio: 1,
+        child: AudioArtwork(
+          extension: widget.extension,
+          duration: _audioDuration,
         ),
       ),
-      FileVisualKind.audio => ColoredBox(
-        color: palette.ink,
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              for (final height in const [18.0, 38.0, 26.0, 52.0, 32.0, 14.0])
-                Container(
-                  width: 5,
-                  height: height,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  decoration: BoxDecoration(
-                    color: palette.coral,
-                    borderRadius: BorderRadius.circular(AppSpacing.xs),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-      FileVisualKind.other => ColoredBox(
-        color: palette.butter,
-        child: Center(
-          child: Text(
-            (extension ?? 'FILE').toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.displayMedium.copyWith(color: palette.ink),
-          ),
-        ),
+      FileVisualKind.other => AspectRatio(
+        aspectRatio: 1.15,
+        child: OtherFileArtwork(extension: widget.extension),
       ),
     };
   }

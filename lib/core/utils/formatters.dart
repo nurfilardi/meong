@@ -18,4 +18,15 @@ abstract final class Formatters {
   static String date(DateTime value, {String locale = 'id'}) {
     return DateFormat.yMMMd(locale).format(value.toLocal());
   }
+
+  static String duration(Duration value) {
+    final totalSeconds = value.inSeconds < 0 ? 0 : value.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    String two(int number) => number.toString().padLeft(2, '0');
+    return hours > 0
+        ? '$hours:${two(minutes)}:${two(seconds)}'
+        : '$minutes:${two(seconds)}';
+  }
 }

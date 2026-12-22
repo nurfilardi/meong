@@ -6,4 +6,7 @@ abstract interface class FilesActions {
   Future<bool> canDeleteRemote();
 
   Future<DeleteOutcome> delete(StoredFile file);
+
+  /// Unduh file ke penyimpanan perangkat; false jika pengguna membatalkan.
+  Future<bool> download(StoredFile file);
 }

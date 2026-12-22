@@ -12,8 +12,9 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 180,
-            height: 160,
+            height: 260,
             child: FileTile(
+              url: 'https://files.catbox.moe/q7b1ne.zip',
               name: 'q7b1ne.zip',
               sizeLabel: '12 MB',
               kind: FileVisualKind.other,

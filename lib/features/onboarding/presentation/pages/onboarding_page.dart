@@ -23,8 +23,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     with SingleTickerProviderStateMixin {
   final _boxKey = GlobalKey();
   final _fileKey = GlobalKey();
-  final _nameController = TextEditingController();
-  final _nameFocus = FocusNode();
+  final _userhashController = TextEditingController();
+  final _userhashFocus = FocusNode();
   late final AnimationController _confetti;
 
   Timer? _typingTimer;
@@ -65,8 +65,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _eatTimer?.cancel();
     _finishTimer?.cancel();
     _confetti.dispose();
-    _nameController.dispose();
-    _nameFocus.dispose();
+    _userhashController.dispose();
+    _userhashFocus.dispose();
     super.dispose();
   }
 
@@ -114,14 +114,22 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _type(l10n.onboardingMeow);
   }
 
-  void _feedName() {
+  Future<void> _feedUserhash() async {
     if (_step != 1) return;
     final l10n = AppLocalizations.of(context);
-    final name = _nameController.text.trim();
-    _nameFocus.unfocus();
-    unawaited(ref.read(appPreferencesProvider).setUserName(name));
+    final userhash = _userhashController.text.trim();
+    _userhashFocus.unfocus();
+    if (userhash.isNotEmpty) {
+      try {
+        await ref.read(secureStorageProvider).writeUserhash(userhash);
+        if (mounted) ref.invalidate(userhashProvider);
+      } catch (_) {
+        // Userhash gagal disimpan: sambutan tetap lanjut.
+      }
+    }
+    if (!mounted) return;
     unawaited(ref.read(sfxPlayerProvider).play(Sfx.swipe));
-    _type(name.isEmpty ? l10n.onboardingHi : l10n.onboardingHiName(name));
+    _type(l10n.onboardingHi);
     setState(() {
       _step = 2;
       _dragOffset = Offset.zero;
@@ -200,13 +208,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       eating: _eating,
       eyeOffset: _eyeOffset,
       dragOffset: _dragOffset,
-      nameController: _nameController,
-      nameFocus: _nameFocus,
+      userhashController: _userhashController,
+      userhashFocus: _userhashFocus,
       confetti: _confetti,
       onSkip: () => unawaited(_finish()),
       onOpenBox: _openBox,
       onTrackEyes: _trackEyes,
-      onNameSubmitted: _feedName,
+      onUserhashSubmitted: () => unawaited(_feedUserhash()),
       onEat: _eat,
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,

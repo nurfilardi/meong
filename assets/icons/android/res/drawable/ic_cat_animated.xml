@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/ic_cat_vector">
+    <target android:name="cat">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="scaleY"
+                android:duration="1400"
+                android:valueFrom="1"
+                android:valueTo="0.93"
+                android:valueType="floatType"
+                android:repeatMode="reverse"
+                android:repeatCount="infinite"/>
+        </aapt:attr>
+    </target>
+    <target android:name="eyes">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="scaleY"
+                android:duration="700"
+                android:valueFrom="1"
+                android:valueTo="0.12"
+                android:valueType="floatType"
+                android:repeatMode="reverse"
+                android:repeatCount="infinite"/>
+        </aapt:attr>
+    </target>
+</animated-vector>

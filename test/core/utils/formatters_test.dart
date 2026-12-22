@@ -20,4 +20,13 @@ void main() {
       'Dec 22, 2026',
     );
   });
+
+  test('duration memformat detik dan jam', () {
+    expect(Formatters.duration(const Duration(seconds: 7)), '0:07');
+    expect(Formatters.duration(const Duration(minutes: 2, seconds: 5)), '2:05');
+    expect(
+      Formatters.duration(const Duration(hours: 1, minutes: 2, seconds: 3)),
+      '1:02:03',
+    );
+  });
 }

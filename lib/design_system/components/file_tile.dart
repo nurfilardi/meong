@@ -5,10 +5,11 @@ import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/design_system/tokens/typography.dart';
 
-/// Tile file di grid. Thumbnail jadi fokus, meta di bawah.
+/// Tile file bergaya masonry. Media jadi fokus, nama dan ukuran di bawah.
 class FileTile extends StatelessWidget {
   const FileTile({
     super.key,
+    required this.url,
     required this.name,
     required this.sizeLabel,
     required this.kind,
@@ -16,6 +17,7 @@ class FileTile extends StatelessWidget {
     this.onTap,
   });
 
+  final String url;
   final String name;
   final String sizeLabel;
   final FileVisualKind kind;
@@ -38,18 +40,19 @@ class FileTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: FilePreview(kind: kind, extension: extension)),
+              FilePreview(url: url, kind: kind, extension: extension),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.smd,
                 ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Text(
                         name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelMedium.copyWith(
                           color: palette.ink,

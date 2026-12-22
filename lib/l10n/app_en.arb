@@ -29,19 +29,10 @@
   "sizeUnknown": "—",
   "onboardingSkip": "Skip",
   "onboardingTapBox": "Tap the box",
+  "onboardingAskUserhash": "Paste your catbox userhash (optional)",
+  "onboardingUserhashHint": "catbox userhash",
   "onboardingMeow": "Meow!",
-  "onboardingAskName": "What should we call you?",
-  "onboardingNameHint": "Name",
   "onboardingHi": "Hi!",
-  "onboardingHiName": "Hi, {name}",
-  "@onboardingHiName": {
-    "description": "Sapaan dengan nama pengguna",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingDragFile": "Drag a file into the box",
   "onboardingFileName": "photo.jpg",
   "onboardingNyam": "Nom!",
@@ -84,6 +75,10 @@
   "detailDeleteLocalBody": "The file stays on catbox.moe because no userhash is set. Only local history is removed.",
   "detailDeleted": "File deleted.",
   "detailDeletedLocal": "Local history removed. The file stays on catbox.moe.",
+  "detailDownload": "Download",
+  "detailDownloading": "Downloading…",
+  "detailDownloaded": "File downloaded.",
+  "errorDownloadFailed": "Could not download the file.",
   "albumsTitle": "Albums",
   "albumsEmptyTitle": "No albums yet",
   "albumsEmptyBody": "Create an album from your uploaded files.",

@@ -29,7 +29,7 @@ class UploadRepository {
     PlatformFile? picked;
     try {
       picked = await FilePicker.pickFile(
-        type: source == UploadSource.gallery ? FileType.image : FileType.any,
+        type: source == UploadSource.gallery ? FileType.media : FileType.any,
       );
     } catch (_) {
       throw const Failure(FailureCode.fileReadFailed);

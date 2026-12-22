@@ -12,6 +12,7 @@ import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
+import 'package:meong/core/network/file_downloader.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/data/albums_actions_repository.dart';
@@ -79,11 +80,16 @@ final uploadRepositoryProvider = Provider<UploadRepository>((ref) {
   );
 });
 
+final fileDownloaderProvider = Provider<FileDownloader>((ref) {
+  return FileDownloader(ref.watch(dioProvider));
+});
+
 final filesActionsProvider = Provider<FilesActions>((ref) {
   return FilesActionsRepository(
     ref.watch(catboxClientProvider),
     ref.watch(filesRepositoryProvider),
     ref.watch(secureStorageProvider),
+    ref.watch(fileDownloaderProvider),
   );
 });
 

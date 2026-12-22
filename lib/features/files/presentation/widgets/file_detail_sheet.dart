@@ -31,6 +31,8 @@ class FileDetailSheet extends ConsumerStatefulWidget {
 class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
   bool _copied = false;
   bool _busy = false;
+  bool _downloading = false;
+  Duration? _duration;
   String? _error;
   Timer? _copiedTimer;
 
@@ -69,6 +71,38 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _error = l10n.errorUnknown);
+    }
+  }
+
+  Future<void> _download() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(filesActionsProvider);
+    setState(() {
+      _downloading = true;
+      _error = null;
+    });
+    try {
+      final saved = await actions.download(widget.file);
+      if (!mounted) return;
+      setState(() => _downloading = false);
+      if (saved) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.detailDownloaded)),
+        );
+      }
+    } on Failure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _downloading = false;
+        _error = failure.message(l10n);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _downloading = false;
+        _error = l10n.errorUnknown;
+      });
     }
   }
 
@@ -139,9 +173,17 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
         file: widget.file,
         copied: _copied,
         busy: _busy,
+        downloading: _downloading,
         error: _error,
+        duration: _duration,
+        onDuration: (duration) {
+          if (mounted && duration != _duration) {
+            setState(() => _duration = duration);
+          }
+        },
         onCopy: _copy,
         onShare: _share,
+        onDownload: _download,
         onDelete: _delete,
       ),
     );

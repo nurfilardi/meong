@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ MANIFEST = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
 APP_GRADLE_KTS = ANDROID / "app" / "build.gradle.kts"
 APP_GRADLE_GROOVY = ANDROID / "app" / "build.gradle"
 PROGUARD_RULES = ANDROID / "app" / "proguard-rules.pro"
+ICON_RES = ROOT / "assets" / "icons" / "android" / "res"
 
 PROGUARD_CONTENT = """# Aturan R8 untuk Meong.
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
@@ -23,6 +25,7 @@ PROGUARD_CONTENT = """# Aturan R8 untuk Meong.
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 -keep class xyz.luan.audioplayers.** { *; }
+-keep class io.flutter.plugins.videoplayer.** { *; }
 -keep class com.mr.flutter.plugin.filepicker.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
 -keep class dev.fluttercommunity.plus.share.** { *; }
@@ -259,6 +262,39 @@ def write_proguard_rules() -> None:
     PROGUARD_RULES.write_text(PROGUARD_CONTENT, encoding="utf-8")
 
 
+def copy_icon_resources() -> None:
+    if not ICON_RES.exists():
+        fail(f"resource ikon tidak ditemukan: {ICON_RES}")
+    res = ANDROID / "app" / "src" / "main" / "res"
+    shutil.copytree(ICON_RES, res, dirs_exist_ok=True)
+    splash_items = (
+        '        <item name="android:windowSplashScreenBackground">'
+        "@color/meong_splash_bg</item>\n"
+        '        <item name="android:windowSplashScreenAnimatedIcon">'
+        "@drawable/ic_cat_animated</item>\n"
+    )
+    for style_path in (
+        res / "values" / "styles.xml",
+        res / "values-night" / "styles.xml",
+    ):
+        if not style_path.exists():
+            continue
+        text = style_path.read_text(encoding="utf-8")
+        if "windowSplashScreenAnimatedIcon" in text:
+            continue
+        match = re.search(r'(<style name="LaunchTheme"[^>]*>\n)', text)
+        if match:
+            text = text[: match.end()] + splash_items + text[match.end() :]
+        else:
+            text = text.replace(
+                "</resources>",
+                '    <style name="MeongSplash" parent="@android:style/Theme.Light.NoTitleBar">\n'
+                + splash_items
+                + "    </style>\n</resources>",
+            )
+        style_path.write_text(text, encoding="utf-8")
+
+
 def remove_default_widget_test() -> None:
     default_test = ROOT / "test" / "widget_test.dart"
     if default_test.exists() and "MyApp" in default_test.read_text(encoding="utf-8"):
@@ -272,6 +308,7 @@ def main() -> None:
     else:
         patch_gradle_groovy()
     write_proguard_rules()
+    copy_icon_resources()
     remove_default_widget_test()
     print("patch_android: selesai")
 

@@ -6,10 +6,10 @@ import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/onboarding/presentation/widgets/cat_box.dart';
 import 'package:meong/features/onboarding/presentation/widgets/confetti_overlay.dart';
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
-import 'package:meong/features/onboarding/presentation/widgets/onboarding_name_field.dart';
+import 'package:meong/features/onboarding/presentation/widgets/onboarding_userhash_field.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-/// Tampilan sambutan: judul, kotak kucing, input nama / kartu file, konfeti.
+/// Tampilan sambutan: judul, kotak kucing, input userhash / kartu file, konfeti.
 class OnboardingView extends StatelessWidget {
   const OnboardingView({
     super.key,
@@ -21,13 +21,13 @@ class OnboardingView extends StatelessWidget {
     required this.eating,
     required this.eyeOffset,
     required this.dragOffset,
-    required this.nameController,
-    required this.nameFocus,
+    required this.userhashController,
+    required this.userhashFocus,
     required this.confetti,
     required this.onSkip,
     required this.onOpenBox,
     required this.onTrackEyes,
-    required this.onNameSubmitted,
+    required this.onUserhashSubmitted,
     required this.onEat,
     required this.onPanUpdate,
     required this.onPanEnd,
@@ -41,13 +41,13 @@ class OnboardingView extends StatelessWidget {
   final bool eating;
   final Offset eyeOffset;
   final Offset dragOffset;
-  final TextEditingController nameController;
-  final FocusNode nameFocus;
+  final TextEditingController userhashController;
+  final FocusNode userhashFocus;
   final Animation<double> confetti;
   final VoidCallback onSkip;
   final VoidCallback onOpenBox;
   final void Function(PointerEvent event) onTrackEyes;
-  final VoidCallback onNameSubmitted;
+  final VoidCallback onUserhashSubmitted;
   final VoidCallback onEat;
   final GestureDragUpdateCallback onPanUpdate;
   final GestureDragEndCallback onPanEnd;
@@ -55,7 +55,7 @@ class OnboardingView extends StatelessWidget {
   String _subtitle(AppLocalizations l10n) {
     return switch (step) {
       0 => l10n.onboardingTapBox,
-      1 => l10n.onboardingAskName,
+      1 => l10n.onboardingAskUserhash,
       _ => eating ? l10n.onboardingReady : l10n.onboardingDragFile,
     };
   }
@@ -63,11 +63,11 @@ class OnboardingView extends StatelessWidget {
   Widget _buildFoot(AppLocalizations l10n) {
     return switch (step) {
       0 => const SizedBox.shrink(),
-      1 => OnboardingNameField(
-        controller: nameController,
-        focusNode: nameFocus,
-        hint: l10n.onboardingNameHint,
-        onSubmitted: onNameSubmitted,
+      1 => OnboardingUserhashField(
+        controller: userhashController,
+        focusNode: userhashFocus,
+        hint: l10n.onboardingUserhashHint,
+        onSubmitted: onUserhashSubmitted,
       ),
       _ => DragFileCard(
         key: fileKey,

@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/utils/formatters.dart';
-import 'package:meong/design_system/components/file_preview.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:meong/features/files/presentation/widgets/file_visual_kind.dart';
+import 'package:meong/features/files/presentation/widgets/file_detail_preview.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 /// Isi bottom sheet detail file: preview, metadata, salin, bagikan, hapus.
@@ -16,19 +15,27 @@ class FileDetailBody extends StatelessWidget {
     required this.file,
     required this.copied,
     required this.busy,
+    required this.downloading,
     required this.error,
     required this.onCopy,
     required this.onShare,
+    required this.onDownload,
     required this.onDelete,
+    this.duration,
+    this.onDuration,
   });
 
   final StoredFile file;
   final bool copied;
   final bool busy;
+  final bool downloading;
   final String? error;
   final VoidCallback onCopy;
   final VoidCallback onShare;
+  final VoidCallback onDownload;
   final VoidCallback onDelete;
+  final Duration? duration;
+  final ValueChanged<Duration>? onDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -46,16 +53,7 @@ class FileDetailBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 180,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.tile),
-            child: FilePreview(
-              kind: file.category.visualKind,
-              extension: file.extension,
-            ),
-          ),
-        ),
+        FileDetailPreview(file: file, onDuration: onDuration),
         const SizedBox(height: AppSpacing.lg),
         Text(
           file.name,
@@ -77,6 +75,8 @@ class FileDetailBody extends StatelessWidget {
             _MetaPill(label: date),
             if (extension != null && extension.isNotEmpty)
               _MetaPill(label: extension),
+            if (duration != null && duration!.inMilliseconds > 0)
+              _MetaPill(label: Formatters.duration(duration!)),
           ],
         ),
         if (error != null) ...[
@@ -104,8 +104,15 @@ class FileDetailBody extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.xl),
         MButton(
+          label: downloading ? l10n.detailDownloading : l10n.detailDownload,
+          icon: Icons.download_rounded,
+          onPressed: (busy || downloading) ? null : onDownload,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        MButton(
           label: copied ? l10n.detailCopied : l10n.uploadCopyLink,
           icon: copied ? Icons.check_rounded : Icons.copy_rounded,
+          variant: MButtonVariant.ghost,
           onPressed: busy ? null : onCopy,
         ),
         const SizedBox(height: AppSpacing.sm),

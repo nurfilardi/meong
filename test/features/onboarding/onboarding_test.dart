@@ -17,7 +17,6 @@ class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
 
   bool seen = false;
-  String name = '';
 
   @override
   Future<bool> onboardingSeen() async => seen;
@@ -26,10 +25,18 @@ class _FakePrefs extends AppPreferences {
   Future<void> setOnboardingSeen(bool value) async {
     seen = value;
   }
+}
+
+class _FakeStorage extends SecureStorage {
+  String? userhash;
 
   @override
-  Future<void> setUserName(String value) async {
-    name = value;
+  Future<String?> readUserhash() async => userhash;
+
+  @override
+  Future<void> writeUserhash(String value) async {
+    final trimmed = value.trim();
+    userhash = trimmed.isEmpty ? null : trimmed;
   }
 }
 
@@ -45,13 +52,15 @@ class _FakeSfx extends SfxPlayer {
 Future<void> _pumpFirstRun(
   WidgetTester tester,
   _FakePrefs prefs,
-  _FakeSfx sfx,
-) async {
+  _FakeSfx sfx, {
+  _FakeStorage? storage,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
+        secureStorageProvider.overrideWithValue(storage ?? _FakeStorage()),
         filesHistoryProvider.overrideWith(
           (ref) => Stream<List<StoredFile>>.value(const <StoredFile>[]),
         ),
@@ -84,25 +93,26 @@ void main() {
     expect(find.text('No files yet'), findsOneWidget);
   });
 
-  testWidgets('alur lengkap: buka kotak, isi nama, seret file, konfeti', (
+  testWidgets('alur lengkap: buka kotak, isi userhash, seret file, konfeti', (
     tester,
   ) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
-    await _pumpFirstRun(tester, prefs, sfx);
+    final storage = _FakeStorage();
+    await _pumpFirstRun(tester, prefs, sfx, storage: storage);
 
     await tester.tap(find.byType(CatBox));
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
-    expect(find.text('What should we call you?'), findsOneWidget);
+    expect(find.text('Paste your catbox userhash (optional)'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(sfx.played, containsAll(<Sfx>[Sfx.open, Sfx.pop]));
 
-    await tester.enterText(find.byType(TextField), 'Budi');
+    await tester.enterText(find.byType(TextField), 'hash123');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.text('Hi, Budi'), findsOneWidget);
-    expect(prefs.name, 'Budi');
+    expect(find.text('Hi!'), findsOneWidget);
+    expect(storage.userhash, 'hash123');
     expect(sfx.played, contains(Sfx.swipe));
 
     await tester.tap(find.byType(DragFileCard));

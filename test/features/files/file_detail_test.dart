@@ -39,6 +39,9 @@ class _FakeFilesActions implements FilesActions {
   Future<bool> canDeleteRemote() async => remote;
 
   @override
+  Future<bool> download(StoredFile file) async => true;
+
+  @override
   Future<DeleteOutcome> delete(StoredFile file) async {
     deleteCalls++;
     final error = failure;

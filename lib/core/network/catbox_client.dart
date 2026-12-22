@@ -36,6 +36,7 @@ class CatboxClient {
           : (sent, total) {
               if (total > 0) onProgress(sent / total);
             },
+      fallback: FailureCode.uploadFailed,
     );
     return _expectUrl(body, FailureCode.uploadFailed);
   }
@@ -49,7 +50,7 @@ class CatboxClient {
     form.fields.add(MapEntry('url', url.trim()));
     _addUserhash(form, userhash);
 
-    final body = await _post(form);
+    final body = await _post(form, fallback: FailureCode.uploadFailed);
     return _expectUrl(body, FailureCode.uploadFailed);
   }
 
@@ -67,7 +68,7 @@ class CatboxClient {
     form.fields.add(MapEntry('userhash', userhash.trim()));
     form.fields.add(MapEntry('files', fileNames.join(' ')));
 
-    final body = await _post(form);
+    final body = await _post(form, fallback: FailureCode.deleteFailed);
     if (body.toLowerCase() != 'ok') {
       throw Failure(_bodyFailure(body, FailureCode.deleteFailed));
     }
@@ -93,13 +94,14 @@ class CatboxClient {
     form.fields.add(MapEntry('desc', description.trim()));
     form.fields.add(MapEntry('files', fileNames.join(' ')));
 
-    final body = await _post(form);
+    final body = await _post(form, fallback: FailureCode.albumFailed);
     return _expectUrl(body, FailureCode.albumFailed);
   }
 
   Future<String> _post(
     FormData form, {
     ProgressCallback? onSendProgress,
+    required FailureCode fallback,
   }) async {
     try {
       final response = await _dio.post<String>(
@@ -114,7 +116,7 @@ class CatboxClient {
       }
       return body;
     } on DioException catch (error) {
-      throw _dioFailure(error);
+      throw _dioFailure(error, fallback);
     }
   }
 
@@ -124,6 +126,10 @@ class CatboxClient {
   }
 
   FailureCode _bodyFailure(String body, FailureCode fallback) {
+    return _bodyFailureOrNull(body) ?? fallback;
+  }
+
+  FailureCode? _bodyFailureOrNull(String body) {
     final text = body.toLowerCase();
     if (text.contains('too large') || text.contains('size')) {
       return FailureCode.fileTooLarge;
@@ -137,10 +143,10 @@ class CatboxClient {
     if (text.contains('not found') || text.contains('404')) {
       return FailureCode.notFound;
     }
-    return fallback;
+    return null;
   }
 
-  Failure _dioFailure(DioException error) {
+  Failure _dioFailure(DioException error, FailureCode fallback) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -158,7 +164,15 @@ class CatboxClient {
         if (status == 404) {
           return const Failure(FailureCode.notFound);
         }
-        return const Failure(FailureCode.server);
+        final data = error.response?.data;
+        final body = data is String ? data : '';
+        final mapped = _bodyFailureOrNull(body);
+        if (mapped != null) return Failure(mapped);
+        if (body.trim().toLowerCase().startsWith('error')) {
+          return Failure(fallback);
+        }
+        if (status >= 500) return const Failure(FailureCode.server);
+        return Failure(fallback);
       case DioExceptionType.cancel:
       case DioExceptionType.unknown:
         return const Failure(FailureCode.network);

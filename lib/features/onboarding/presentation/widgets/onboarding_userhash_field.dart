@@ -3,9 +3,9 @@ import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 
-/// Input nama untuk sambutan.
-class OnboardingNameField extends StatelessWidget {
-  const OnboardingNameField({
+/// Input userhash catbox untuk sambutan.
+class OnboardingUserhashField extends StatelessWidget {
+  const OnboardingUserhashField({
     super.key,
     required this.controller,
     required this.focusNode,
@@ -28,11 +28,13 @@ class OnboardingNameField extends StatelessWidget {
     );
 
     return SizedBox(
-      width: 224,
+      width: 300,
       child: TextField(
         controller: controller,
         focusNode: focusNode,
-        maxLength: 12,
+        maxLength: 64,
+        obscureText: true,
+        enableSuggestions: false,
         textAlign: TextAlign.center,
         textInputAction: TextInputAction.done,
         autocorrect: false,
