@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/core/utils/file_category.dart';
 import 'package:meong/core/utils/file_validator.dart';
 import 'package:meong/core/utils/url_utils.dart';
 
-/// Data album publik catbox.moe hasil parsing halaman /c/<id>.
+/// Data album publik catbox.moe hasil parsing halaman album.
 class CatboxAlbum {
   const CatboxAlbum({
     required this.title,
