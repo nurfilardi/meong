@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51127578949 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51185877999 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -47,3 +47,6 @@ fetch daftar file akun memberi jeda antar halaman untuk mengurangi request.
 
 Build 11: teks penjelasan singkat per mode di halaman login/daftar/lupa
 password; teks panjang dihapus.
+
+Build 12: perbaiki CaptchaBox agar reCAPTCHA muncul lagi (tidak memindahkan
+DOM), dipusatkan dengan fixed 50%/50%, tinggi card kembali ringkas.
