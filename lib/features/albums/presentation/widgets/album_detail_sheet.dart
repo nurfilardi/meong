@@ -116,8 +116,12 @@ class _AlbumDetailSheetState extends ConsumerState<AlbumDetailSheet> {
     final album = widget.album;
     final url = album.url;
 
-    return SingleChildScrollView(
-      child: Column(
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(album.title, style: textTheme.titleLarge),
@@ -212,6 +216,7 @@ class _AlbumDetailSheetState extends ConsumerState<AlbumDetailSheet> {
             onPressed: _busy ? null : _remove,
           ),
         ],
+        ),
       ),
     );
   }
