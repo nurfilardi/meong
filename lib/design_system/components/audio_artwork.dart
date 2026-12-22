@@ -91,7 +91,7 @@ class AudioArtwork extends StatelessWidget {
               right: AppSpacing.sm,
               bottom: AppSpacing.sm,
               child: MediaBadge(
-                label: Formatters.duration(durationValue!),
+                label: Formatters.duration(durationValue),
                 icon: Icons.play_arrow_rounded,
               ),
             ),
