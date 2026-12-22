@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meong/app/app.dart';
-import 'package:meong/app/di.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/utils/file_category.dart';

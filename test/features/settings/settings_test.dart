@@ -16,7 +16,7 @@ class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
 
   String? theme;
-  bool muted = false;
+  bool mutedValue = false;
 
   @override
   Future<String?> themeMode() async => theme;
@@ -27,11 +27,11 @@ class _FakePrefs extends AppPreferences {
   }
 
   @override
-  Future<bool> muted() async => muted;
+  Future<bool> muted() async => mutedValue;
 
   @override
   Future<void> setMuted(bool value) async {
-    muted = value;
+    mutedValue = value;
   }
 }
 
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(sfx.changes, [true]);
-    expect(prefs.muted, isTrue);
+    expect(prefs.mutedValue, isTrue);
 
     await tester.enterText(find.byType(TextField), 'newhash');
     await tester.tap(find.text('Save userhash'));

@@ -16,6 +16,7 @@ class FileRecords extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+@DataClassName('AlbumRow')
 class Albums extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text()();
