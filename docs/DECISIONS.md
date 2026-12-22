@@ -43,3 +43,8 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Tab Akun diganti Setting; Tentang aplikasi memakai `package_info_plus` + `url_launcher` | Menampilkan paket, versi, developer Nurfil Ardi, repo GitHub, Trakteer, dan Telegram @filzdev. |
 | 2026-12-22 | Dead code dihapus: `AppException`, `Result`, nama pengguna lama, cat_box lama, `filesBaseUrl` | Menjaga struktur sesuai AGENTS dan mengurangi kode tak terpakai. |
 | 2026-12-22 | Animasi memakai `SprungCurve` (SpringSimulation), `CatBoxLoop`, SplashGate, dan transisi halaman fade+slide | Referensi pola spring dari repo GitHub `lukepighetti/sprung` dan `mirarr-app/mirarr`; gerakan lebih halus. |
+| 2026-12-22 | Login catbox wajib sebelum aplikasi dipakai; userhash diambil dari halaman `user/manage.php` setelah login | Catbox tidak punya API akun; login memakai cookie sesi sementara (`PHPSESSID`), password tidak pernah disimpan. |
+| 2026-12-22 | Hanya username yang disimpan untuk tampilan; userhash tetap di secure storage | Permintaan privasi: halaman Setting menampilkan username dan tombol keluar, bukan userhash. |
+| 2026-12-22 | Lupa password memakai `POST user/reset_password.php` dengan email | Catatan: respons "No account..." dipetakan ke email tidak ditemukan; password sementara dikirim catbox ke email. |
+| 2026-12-22 | Pendaftaran baru membuka halaman resmi `user/register.php` di browser | Form register memakai Google reCAPTCHA; tidak ada API resmi dan tidak dilakukan bypass captcha/WebView. |
+| 2026-12-22 | Langkah userhash di sambutan dihapus; login menjadi gerbang awal | Userhash sudah didapat dari login; sambutan fokus pada animasi kucing, isi file, dan konfeti. |
