@@ -48,3 +48,7 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Lupa password memakai `POST user/reset_password.php` dengan email | Catatan: respons "No account..." dipetakan ke email tidak ditemukan; password sementara dikirim catbox ke email. |
 | 2026-12-22 | Pendaftaran baru membuka halaman resmi `user/register.php` di browser | Form register memakai Google reCAPTCHA; tidak ada API resmi dan tidak dilakukan bypass captcha/WebView. |
 | 2026-12-22 | Langkah userhash di sambutan dihapus; login menjadi gerbang awal | Userhash sudah didapat dari login; sambutan fokus pada animasi kucing, isi file, dan konfeti. |
+| 2026-12-22 | Setting dipecah menjadi halaman kategori: Akun, Tampilan, Cadangan, Tentang aplikasi | Menghindari satu halaman panjang; semua subhalaman memakai token dan latar tema yang sama. |
+| 2026-12-22 | Ikon telapak kaki di Tentang aplikasi dihapus; hanya teks | Tampilan Tentang lebih bersih dan konsisten. |
+| 2026-12-22 | Lupa password memakai `followRedirects: false` dan menerima 302/303/200 | Catbox merespons sukses dengan redirect; sebelumnya 302 dipetakan ke error login. |
+| 2026-12-22 | Bypass reCAPTCHA pendaftaran tidak ditanam di aplikasi | Repo publik yang ditemukan (mis. GoogleRecaptchaBypass) membutuhkan Chromium + Python + ffmpeg; tidak portabel ke Flutter Android tanpa WebView/backend, dan pendaftaran resmi tetap lewat browser. |

@@ -33,9 +33,10 @@ sambutan pertama.
 - Wajib login akun catbox.moe sebelum memakai aplikasi; username ditampilkan,
   password tidak disimpan, dan lupa password bisa direset dari aplikasi.
 - Tema terang/gelap, mute suara, putar ulang sambutan.
-- Tab **Setting**: akun catbox (username + keluar), mode tampilan, suara,
-  cadangan JSON, dan **Tentang aplikasi** (paket, versi, pengembang,
-  repositori, Trakteer, Telegram, lisensi).
+- Tab **Setting** terbagi menjadi kategori **Akun** (username + keluar),
+  **Tampilan** (tema, suara, sambutan), **Cadangan** (ekspor/impor JSON), dan
+  **Tentang aplikasi** (paket, versi, pengembang, repositori, Trakteer,
+  Telegram, lisensi).
 - Ikon peluncur, splash native, splash Flutter, dan sambutan memakai maskot
   kucing dalam kerdus yang sama.
 - Animasi spring, transisi halaman fade + slide, dan splash kucing

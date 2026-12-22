@@ -76,7 +76,7 @@ class CatboxAuthClient {
       }
       return CatboxAccount(username: name, userhash: hash);
     } on DioException catch (error) {
-      throw _dioFailure(error);
+      throw _dioFailure(error, FailureCode.loginFailed);
     } catch (_) {
       throw const Failure(FailureCode.unknown);
     } finally {
@@ -93,13 +93,19 @@ class CatboxAuthClient {
           'email': email.trim(),
           'submit': 'Reset',
         }),
-        options: Options(responseType: ResponseType.plain),
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 500,
+        ),
       );
       final body = (response.data ?? '').toLowerCase();
       if (body.contains('no account')) return false;
-      return true;
+      final status = response.statusCode ?? 0;
+      if (status == 302 || status == 303 || status == 200) return true;
+      throw const Failure(FailureCode.server);
     } on DioException catch (error) {
-      throw _dioFailure(error);
+      throw _dioFailure(error, FailureCode.server);
     } catch (_) {
       throw const Failure(FailureCode.unknown);
     } finally {
@@ -124,7 +130,7 @@ class CatboxAuthClient {
     return match?.group(1)?.trim();
   }
 
-  Failure _dioFailure(DioException error) {
+  Failure _dioFailure(DioException error, FailureCode fallback) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -136,11 +142,8 @@ class CatboxAuthClient {
         return const Failure(FailureCode.network);
       case DioExceptionType.badResponse:
         final status = error.response?.statusCode ?? 0;
-        if (status == 401 || status == 403 || status == 412) {
-          return const Failure(FailureCode.loginFailed);
-        }
         if (status >= 500) return const Failure(FailureCode.server);
-        return const Failure(FailureCode.loginFailed);
+        return Failure(fallback);
       case DioExceptionType.cancel:
       case DioExceptionType.unknown:
         return const Failure(FailureCode.network);

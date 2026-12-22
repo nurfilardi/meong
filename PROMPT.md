@@ -27,9 +27,10 @@ di perangkat tanpa server aplikasi, iklan, analytics, atau tracking.
    download, salin link, bagikan, hapus remote/lokal.
 6. **Album** — daftar album lokal, buat album dari file terpilih, detail dan
    hapus catatan lokal.
-7. **Setting** — akun catbox (username + keluar), tema, mute, ekspor/impor
-   JSON, putar ulang sambutan, dan Tentang aplikasi (paket, versi, developer,
-   repositori, Trakteer, Telegram, lisensi).
+7. **Setting** — terbagi menjadi kategori Akun (username + keluar), Tampilan
+   (tema, mute, putar ulang sambutan), Cadangan (ekspor/impor JSON), dan
+   Tentang aplikasi (paket, versi, developer, repositori, Trakteer, Telegram,
+   lisensi; hanya teks tanpa ikon).
 8. **Share Android** — menerima foto, video, file, dan URL dari aplikasi lain
    untuk diunggah ke Meong.
 

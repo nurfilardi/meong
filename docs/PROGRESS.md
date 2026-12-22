@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51095134353 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51097544399 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -23,3 +23,7 @@ Build 4: login catbox wajib (username/password), ambil userhash otomatis
  dari Manage Account setelah login, userhash di secure storage dan username
 ditampilkan; lupa password lewat email; tombol keluar di Setting; pendaftaran
 baru lewat halaman resmi catbox karena reCAPTCHA.
+
+Build 5: Setting dipecah per kategori (akun, tampilan, cadangan, tentang),
+ikon telapak kaki di Tentang dihapus, dan lupa password tidak lagi memetakan
+redirect 302 menjadi error login.

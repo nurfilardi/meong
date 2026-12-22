@@ -33,37 +33,11 @@ class AboutCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: palette.butter,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Icon(
-                  Icons.pets_rounded,
-                  color: palette.ink,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.appName, style: textTheme.titleLarge),
-                    Text(
-                      l10n.tagline,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: palette.mute,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(l10n.appName, style: textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.tagline,
+            style: textTheme.bodySmall?.copyWith(color: palette.mute),
           ),
           const SizedBox(height: AppSpacing.lg),
           if (info != null) ...[

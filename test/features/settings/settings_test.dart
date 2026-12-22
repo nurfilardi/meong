@@ -85,7 +85,7 @@ Future<void> _pump(
           (ref) async => const AppInfo(
             packageName: AppConstants.packageName,
             version: AppConstants.appVersion,
-            buildNumber: '3',
+            buildNumber: '5',
           ),
         ),
         userhashProvider.overrideWith((ref) async => 'secret123'),
@@ -104,47 +104,13 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+Future<void> _back(WidgetTester tester) async {
+  await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('tema gelap, mute, userhash, dan cadangan', (tester) async {
-    final prefs = _FakePrefs();
-    final sfx = _FakeSfx();
-    final actions = _FakeSettingsActions();
-    await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
-
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('filzdev'), findsOneWidget);
-
-    await tester.tap(find.text('Dark'));
-    await tester.pumpAndSettle();
-    expect(prefs.theme, 'dark');
-    expect(
-      Theme.of(tester.element(find.text('Settings'))).brightness,
-      Brightness.dark,
-    );
-
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
-    expect(sfx.changes, [true]);
-    expect(prefs.mutedValue, isTrue);
-
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Export JSON'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Export JSON'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backup saved.'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Import JSON'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Import JSON'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 files imported.'), findsOneWidget);
-  });
-
-  testWidgets('putar ulang sambutan membuka halaman onboarding', (
+  testWidgets('kategori setting: tampilan, cadangan, dan tentang', (
     tester,
   ) async {
     final prefs = _FakePrefs();
@@ -152,6 +118,64 @@ void main() {
     final actions = _FakeSettingsActions();
     await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
 
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Catbox account'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Backup'), findsOneWidget);
+    expect(find.text('About app'), findsOneWidget);
+
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(prefs.theme, 'dark');
+    expect(
+      Theme.of(tester.element(find.text('Dark'))).brightness,
+      Brightness.dark,
+    );
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(sfx.changes, [true]);
+    expect(prefs.mutedValue, isTrue);
+    await _back(tester);
+
+    await tester.tap(find.text('Backup'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export JSON'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backup saved.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import JSON'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 files imported.'), findsOneWidget);
+    await _back(tester);
+
+    await tester.tap(find.text('About app'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nurfil Ardi'), findsOneWidget);
+    expect(find.text('MIT License'), findsOneWidget);
+    expect(find.byIcon(Icons.pets_rounded), findsNothing);
+    await _back(tester);
+
+    await tester.tap(find.text('Catbox account'));
+    await tester.pumpAndSettle();
+    expect(find.text('filzdev'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets('putar ulang sambutan dari kategori tampilan', (tester) async {
+    final prefs = _FakePrefs();
+    final sfx = _FakeSfx();
+    final actions = _FakeSettingsActions();
+    await _pump(tester, prefs: prefs, sfx: sfx, actions: actions);
+
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Replay welcome'));
     await tester.pumpAndSettle();
     expect(find.text('Skip'), findsNothing);
