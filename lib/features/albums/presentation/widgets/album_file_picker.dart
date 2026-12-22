@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 
 /// Daftar file riwayat dengan checkbox untuk dipilih ke album.
@@ -23,7 +24,7 @@ class AlbumFilePicker extends StatelessWidget {
       height: 168,
       decoration: BoxDecoration(
         color: palette.bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: palette.line),
       ),
       child: ListView.builder(

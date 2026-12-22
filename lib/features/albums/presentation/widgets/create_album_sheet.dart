@@ -6,10 +6,10 @@ import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/components/m_sheet.dart';
 import 'package:meong/design_system/tokens/colors.dart';
-import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
 import 'package:meong/features/albums/presentation/widgets/album_file_picker.dart';
+import 'package:meong/features/albums/presentation/widgets/album_form_parts.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 Future<void> showCreateAlbumSheet(BuildContext context) {
@@ -108,17 +108,17 @@ class _CreateAlbumSheetState extends ConsumerState<CreateAlbumSheet> {
               padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, _) => _NeedUserhash(message: l10n.albumNeedUserhash),
+            error: (_, _) => AlbumNotice(message: l10n.albumNeedUserhash),
             data: (value) {
               if (value == null) {
-                return _NeedUserhash(message: l10n.albumNeedUserhash);
+                return AlbumNotice(message: l10n.albumNeedUserhash);
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Field(controller: _title, hint: l10n.albumTitleHint),
+                  AlbumField(controller: _title, hint: l10n.albumTitleHint),
                   const SizedBox(height: AppSpacing.sm),
-                  _Field(
+                  AlbumField(
                     controller: _description,
                     hint: l10n.albumDescHint,
                   ),
@@ -131,7 +131,7 @@ class _CreateAlbumSheetState extends ConsumerState<CreateAlbumSheet> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   else if (files.isEmpty)
-                    _NeedUserhash(message: l10n.albumNoFiles)
+                    AlbumNotice(message: l10n.albumNoFiles)
                   else
                     AlbumFilePicker(
                       files: files,
@@ -160,73 +160,6 @@ class _CreateAlbumSheetState extends ConsumerState<CreateAlbumSheet> {
               label: l10n.albumCreate,
               onPressed: _busy ? null : _create,
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Field extends StatelessWidget {
-  const _Field({required this.controller, required this.hint});
-
-  final TextEditingController controller;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return TextField(
-      controller: controller,
-      enabled: true,
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: palette.bg,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: palette.line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: palette.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: palette.accent),
-        ),
-      ),
-    );
-  }
-}
-
-class _NeedUserhash extends StatelessWidget {
-  const _NeedUserhash({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: palette.bg,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: palette.line),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: palette.mute),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: palette.mute),
-            ),
-          ),
         ],
       ),
     );

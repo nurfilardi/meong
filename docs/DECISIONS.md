@@ -26,3 +26,8 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Onboarding pertama diputuskan di bootstrap sebelum `runApp`; `MeongApp(showOnboarding:)` untuk test | Menghindari layar loading dan menjaga test halaman file tetap fokus. |
 | 2026-12-22 | SFX dibuat sintetis orisinal (MP3, CC0) di `assets/sfx` | Format sesuai prompt, tanpa mengunduh aset pihak ketiga; SfxPlayer tetap diam jika aset/plugin gagal. |
 | 2026-12-22 | `SfxPlayer` memakai satu AudioPlayer per jenis suara | Suara open/pop/swipe/success bisa tumpang tindih tanpa saling memotong. |
+| 2026-12-22 | Album disimpan lokal di tabel drift `Albums`; pembuatan lewat catbox butuh userhash | Belum ada API daftar/hapus album di catbox; hapus album hanya menghapus catatan lokal dan dialog menjelaskannya. |
+| 2026-12-22 | Model album domain bernama `Album`; data class drift diberi `@DataClassName('AlbumRow')` | Menghindari bentrok nama antara model fitur dan hasil generate drift. |
+| 2026-12-22 | Tema dan mute dibaca di bootstrap lalu di-override ke provider | Menghindari kedipan tema/suara saat mulai; perubahan di Akun langsung disimpan ke preferensi. |
+| 2026-12-22 | Share Android memakai `receive_sharing_intent`; file diunggah berurutan dan teks URL lewat `urlupload` | File dari share langsung masuk riwayat; `ShareIntentListener` hanya diaktifkan di bootstrap agar widget test tidak memanggil plugin. |
+| 2026-12-22 | Ekspor/impor JSON di Akun memakai `FilePicker.saveFile`/`pickFile` dan repository riwayat file | Format cadangan tetap kompatibel; file album belum termasuk cadangan. |

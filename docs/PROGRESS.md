@@ -7,6 +7,8 @@
 | 3. Upload + riwayat | Selesai (CI hijau) | Drift, CatboxClient, validator, EXIF, bottom sheet upload |
 | 4. Detail + hapus | Selesai (CI hijau) | Bottom sheet detail, salin, bagikan, hapus lokal/remote |
 | 5. Sambutan + SFX | Selesai (CI hijau) | Onboarding sekali tampil, kucing ikut jari, konfeti, SFX MP3 |
-| 6. Album + share + akun | Sedang dikerjakan | Album, share Android, pengaturan, ekspor/impor JSON |
+| 6. Album + share + akun | Selesai (CI hijau) | Album, share Android, pengaturan akun, ekspor/impor JSON |
 
 Terakhir diperbarui: 2026-12-22
+
+Semua tahap 1-6 selesai. CI terakhir: 51041334694 (analyze, test, build APK release).

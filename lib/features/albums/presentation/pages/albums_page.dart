@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/database/album.dart';
+import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
@@ -69,7 +70,9 @@ class AlbumsPage extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        l10n.errorStorage,
+                        error is Failure
+                            ? error.message(l10n)
+                            : l10n.errorStorage,
                         style: textTheme.bodyMedium?.copyWith(
                           color: palette.mute,
                         ),
