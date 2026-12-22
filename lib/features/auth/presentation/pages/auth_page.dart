@@ -224,13 +224,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             if (!_busy) _submitLogin();
           },
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.authLoginHint,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.palette.mute),
-        ),
         const SizedBox(height: AppSpacing.md),
         _feedback(l10n),
         const SizedBox(height: AppSpacing.lg),
@@ -252,18 +245,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.authForgotTitle,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.authForgotNote,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.palette.mute),
-        ),
-        const SizedBox(height: AppSpacing.md),
         AuthField(
           label: l10n.authEmail,
           controller: _email,
@@ -310,13 +291,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.newPassword],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.authRegisterNote,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.palette.mute),
-        ),
         const SizedBox(height: AppSpacing.md),
         CaptchaBox(
           key: ValueKey(_captchaKey),
@@ -350,6 +324,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       _AuthMode.forgot => _forgotForm(l10n),
       _AuthMode.register => _registerForm(l10n),
     };
+    final (title, subtitle) = switch (_mode) {
+      _AuthMode.login => (l10n.authTitle, l10n.authSubtitle),
+      _AuthMode.register => (l10n.authRegisterTitle, l10n.authRegisterSubtitle),
+      _AuthMode.forgot => (l10n.authForgotTitle, l10n.authForgotSubtitle),
+    };
     return Scaffold(
       backgroundColor: palette.bg,
       body: Stack(
@@ -378,13 +357,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    l10n.authTitle,
+                    title,
                     textAlign: TextAlign.center,
                     style: textTheme.displayMedium,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    l10n.authSubtitle,
+                    subtitle,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: palette.mute,

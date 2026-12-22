@@ -59,3 +59,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | CaptchaBox memindahkan `.g-recaptcha` ke body flex center dan menyembunyikan semua elemen lain | Tombol captcha tepat di tengah; hanya UI reCAPTCHA yang terlihat tanpa elemen halaman lain. |
 | 2026-12-22 | Impor album dari URL publik `/c/<id>` memakai parser HTML halaman album | Mengambil judul, deskripsi, tanggal, dan URL file; file yang diblokir aplikasi diabaikan; album disimpan lokal. |
 | 2026-12-22 | Fetch daftar file akun dibatasi 20 halaman dengan jeda 150 ms antar halaman | Catbox tidak punya API daftar file dan tidak mendokumentasikan rate limit; jeda mengurangi risiko dibatasi saat akun punya banyak file. |
+| 2026-12-22 | Judul dan satu baris penjelasan singkat per mode di layar auth | Halaman login/daftar/lupa password tetap ringkas; teks panjang di dalam form dihapus. |
