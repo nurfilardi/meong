@@ -10,6 +10,8 @@ import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/files/presentation/controllers/files_controller.dart';
 import 'package:meong/features/files/presentation/controllers/files_filter_controller.dart';
+import 'package:meong/features/files/presentation/widgets/file_detail_sheet.dart';
+import 'package:meong/features/files/presentation/widgets/file_visual_kind.dart';
 import 'package:meong/features/files/presentation/widgets/files_empty_state.dart';
 import 'package:meong/features/files/presentation/widgets/files_filter_bar.dart';
 import 'package:meong/features/upload/presentation/widgets/upload_sheet.dart';
@@ -104,8 +106,9 @@ class FilesPage extends ConsumerWidget {
                         sizeLabel: file.sizeBytes > 0
                             ? Formatters.bytes(file.sizeBytes, locale: locale)
                             : l10n.sizeUnknown,
-                        kind: _visualKind(file.category),
+                        kind: file.category.visualKind,
                         extension: file.extension,
+                        onTap: () => showFileDetailSheet(context, file),
                       );
                     },
                   );
@@ -134,15 +137,6 @@ class FilesPage extends ConsumerWidget {
                 file.category == FileCategory.other,
           )
           .toList(growable: false),
-    };
-  }
-
-  FileVisualKind _visualKind(FileCategory category) {
-    return switch (category) {
-      FileCategory.image => FileVisualKind.image,
-      FileCategory.video => FileVisualKind.video,
-      FileCategory.audio => FileVisualKind.audio,
-      FileCategory.other => FileVisualKind.other,
     };
   }
 

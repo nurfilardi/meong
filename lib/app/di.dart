@@ -7,6 +7,8 @@ import 'package:meong/core/database/files_repository.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
 import 'package:meong/core/storage/secure_storage.dart';
+import 'package:meong/features/files/data/files_actions_repository.dart';
+import 'package:meong/features/files/domain/files_actions.dart';
 import 'package:meong/features/upload/data/upload_repository.dart';
 
 /// Lingkungan aktif; di-override di bootstrap.
@@ -34,6 +36,14 @@ final catboxClientProvider = Provider<CatboxClient>((ref) {
 
 final uploadRepositoryProvider = Provider<UploadRepository>((ref) {
   return UploadRepository(
+    ref.watch(catboxClientProvider),
+    ref.watch(filesRepositoryProvider),
+    ref.watch(secureStorageProvider),
+  );
+});
+
+final filesActionsProvider = Provider<FilesActions>((ref) {
+  return FilesActionsRepository(
     ref.watch(catboxClientProvider),
     ref.watch(filesRepositoryProvider),
     ref.watch(secureStorageProvider),

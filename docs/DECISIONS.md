@@ -18,3 +18,7 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Tabel album dibuat sejak schema 1 | Menghindari migrasi tambahan saat tahap 6; tabel belum dipakai UI. |
 | 2026-12-22 | EXIF hanya diproses untuk foto ≤ 50 MB | Menghindari OOM saat decode; file lebih besar tetap diupload tanpa rewrite. |
 | 2026-12-22 | Upload URL menyimpan ukuran 0 dan ditampilkan “—” | API catbox tidak mengembalikan ukuran file hasil `urlupload`. |
+| 2026-12-22 | Detail file memakai bottom sheet dengan preview, URL, metadata, salin, bagikan, dan hapus | Mengikuti mockup; aksi utama dekat ibu jari. |
+| 2026-12-22 | Hapus remote butuh userhash; tanpa userhash hanya riwayat lokal yang dihapus | API deletefiles wajib userhash; dialog menjelaskan konsekuensinya. |
+| 2026-12-22 | Jika hapus remote gagal, riwayat lokal tidak dihapus | Mencegah riwayat hilang padahal file masih ada di catbox. |
+| 2026-12-22 | `FilePreview` dan `MConfirmDialog` diekstrak ke design system | Dipakai grid, detail, dan nanti album/pengaturan. |

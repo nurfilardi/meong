@@ -31,6 +31,11 @@ class DriftFilesRepository implements FilesRepository {
   }
 
   @override
+  Future<void> remove(int id) async {
+    await (_db.delete(_db.fileRecords)..where((row) => row.id.equals(id))).go();
+  }
+
+  @override
   Future<String> exportJson() async {
     final rows = await _db.select(_db.fileRecords).get();
     final payload = <String, dynamic>{
