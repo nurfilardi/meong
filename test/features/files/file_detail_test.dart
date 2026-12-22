@@ -108,7 +108,10 @@ void main() {
     expect(urlText.data, _url);
     expect(find.text('JPG'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(MButton, 'Copy link'));
+    final copyButton = find.widgetWithText(MButton, 'Copy link');
+    await tester.ensureVisible(copyButton);
+    await tester.pumpAndSettle();
+    await tester.tap(copyButton);
     await tester.pump();
     expect((calls.single.arguments as Map)['text'], _url);
     expect(find.text('Copied'), findsOneWidget);
