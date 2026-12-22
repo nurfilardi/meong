@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/design_system/components/file_preview.dart';
 import 'package:meong/design_system/components/file_tile.dart';
 
 void main() {

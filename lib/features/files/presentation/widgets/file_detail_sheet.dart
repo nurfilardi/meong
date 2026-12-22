@@ -41,7 +41,6 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
   }
 
   Future<void> _copy() async {
-    final l10n = AppLocalizations.of(context);
     await ClipboardShare.copy(widget.file.url);
     if (!mounted) return;
     setState(() {
