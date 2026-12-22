@@ -5,7 +5,7 @@ enum Sfx { open, pop, swipe, success }
 
 /// Semua suara Meong + mute. Jika aset atau plugin tidak tersedia, diam saja.
 class SfxPlayer {
-  SfxPlayer({bool muted = false}) : _muted = muted;
+  SfxPlayer([this._muted = false]);
 
   final Map<Sfx, AudioPlayer> _players = <Sfx, AudioPlayer>{};
   bool _muted;
