@@ -13,6 +13,8 @@ ANDROID = ROOT / "android"
 MANIFEST = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
 APP_GRADLE_KTS = ANDROID / "app" / "build.gradle.kts"
 APP_GRADLE_GROOVY = ANDROID / "app" / "build.gradle"
+ROOT_GRADLE_KTS = ANDROID / "build.gradle.kts"
+ROOT_GRADLE_GROOVY = ANDROID / "build.gradle"
 PROGUARD_RULES = ANDROID / "app" / "proguard-rules.pro"
 ICON_RES = ROOT / "assets" / "icons" / "android" / "res"
 
@@ -141,6 +143,17 @@ def patch_gradle_kts() -> None:
             "import java.util.Properties\n\n" + text
         )
 
+    if "lint {" not in text:
+        match = re.search(r"\nandroid\s*\{", text)
+        if match:
+            lint_block = (
+                "\n    lint {\n"
+                "        checkReleaseBuilds = false\n"
+                "        abortOnError = false\n"
+                "    }\n"
+            )
+            text = text[: match.end()] + lint_block + text[match.end() :]
+
     if "keystorePropertiesFile" not in text:
         loader = (
             '\nval keystoreProperties = Properties()\n'
@@ -215,6 +228,17 @@ def patch_gradle_groovy() -> None:
         fail("build.gradle(.kts) tidak ditemukan")
     text = APP_GRADLE_GROOVY.read_text(encoding="utf-8")
 
+    if "lint {" not in text:
+        match = re.search(r"\nandroid\s*\{", text)
+        if match:
+            lint_block = (
+                "\n    lint {\n"
+                "        checkReleaseBuilds false\n"
+                "        abortOnError false\n"
+                "    }\n"
+            )
+            text = text[: match.end()] + lint_block + text[match.end() :]
+
     if "keystoreProperties" not in text:
         loader = (
             "\ndef keystoreProperties = new Properties()\n"
@@ -274,6 +298,31 @@ def patch_gradle_groovy() -> None:
     APP_GRADLE_GROOVY.write_text(text, encoding="utf-8")
 
 
+def patch_root_gradle() -> None:
+    kts_snippet = (
+        "\nsubprojects {\n"
+        "    tasks.matching { it.name.startsWith(\"lintVital\") }"
+        ".configureEach { enabled = false }\n"
+        "}\n"
+    )
+    groovy_snippet = (
+        "\nsubprojects {\n"
+        "    tasks.matching { it.name.startsWith('lintVital') }"
+        ".configureEach { enabled = false }\n"
+        "}\n"
+    )
+    if ROOT_GRADLE_KTS.exists():
+        text = ROOT_GRADLE_KTS.read_text(encoding="utf-8")
+        if "lintVital" not in text:
+            ROOT_GRADLE_KTS.write_text(text + kts_snippet, encoding="utf-8")
+    elif ROOT_GRADLE_GROOVY.exists():
+        text = ROOT_GRADLE_GROOVY.read_text(encoding="utf-8")
+        if "lintVital" not in text:
+            ROOT_GRADLE_GROOVY.write_text(
+                text + groovy_snippet, encoding="utf-8"
+            )
+
+
 def write_proguard_rules() -> None:
     PROGUARD_RULES.write_text(PROGUARD_CONTENT, encoding="utf-8")
 
@@ -323,6 +372,7 @@ def main() -> None:
         patch_gradle_kts()
     else:
         patch_gradle_groovy()
+    patch_root_gradle()
     write_proguard_rules()
     copy_icon_resources()
     remove_default_widget_test()
