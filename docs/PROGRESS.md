@@ -11,7 +11,7 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51116953986 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51120581619 (analyze, test, build APK release).
 
 Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
 memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
@@ -37,3 +37,6 @@ video, audio, file lain) dari user/view.php, bukan hanya video.
 
 Build 8: pendaftaran di dalam aplikasi (form native + widget reCAPTCHA saja
 di WebView), submit ke doregister.php, lalu login otomatis.
+
+Build 9: posisi captcha dipusatkan dengan flex dan hanya widget reCAPTCHA
+yang ditampilkan tanpa bingkai/latar tambahan.

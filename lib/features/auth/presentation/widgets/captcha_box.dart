@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/design_system/tokens/colors.dart';
-import 'package:meong/design_system/tokens/radius.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Menampilkan hanya widget reCAPTCHA catbox.moe di dalam WebView.
@@ -52,16 +51,28 @@ class _CaptchaBoxState extends State<CaptchaBox> {
 
   Future<void> _inject() async {
     if (!mounted) return;
-    final background = context.palette.card.toARGB32().toRadixString(16);
+    final background = context.palette.bg.toARGB32().toRadixString(16);
     final hex = background.padLeft(8, '0').substring(2);
     try {
       await _controller.runJavaScript('''
 (function(){
-  if (!document.head || document.getElementById('meong-captcha-style')) return;
-  var style=document.createElement('style');
-  style.id='meong-captcha-style';
-  style.textContent="html,body{background:#$hex!important;margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important;}body *{visibility:hidden!important;}.g-recaptcha,.g-recaptcha *{visibility:visible!important;}.g-recaptcha{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(0.86)!important;z-index:2147483647!important;background:#$hex!important;border-radius:${AppRadius.md.toInt()}px!important;padding:8px!important;}";
-  document.head.appendChild(style);
+  var meta=document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+  var recaptcha=document.querySelector('.g-recaptcha');
+  if (!recaptcha) return;
+  if (recaptcha.parentElement !== document.body) document.body.appendChild(recaptcha);
+  Array.prototype.forEach.call(document.body.children, function(el){
+    if (el !== recaptcha) el.style.display='none';
+  });
+  document.documentElement.style.cssText='margin:0;padding:0;width:100%;height:100%;background:#$hex!important;overflow:hidden!important;';
+  document.body.style.cssText='margin:0;padding:0;width:100vw;height:100vh;background:#$hex!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;';
+  recaptcha.style.cssText='position:static!important;margin:0 auto!important;transform:none!important;visibility:visible!important;display:block!important;';
+  if (!document.getElementById('meong-captcha-style')) {
+    var style=document.createElement('style');
+    style.id='meong-captcha-style';
+    style.textContent='.g-recaptcha,.g-recaptcha *{visibility:visible!important;}';
+    document.head.appendChild(style);
+  }
   var last='';
   var lastMode='';
   if (window.__meongCaptchaTimer) clearInterval(window.__meongCaptchaTimer);
@@ -90,17 +101,11 @@ class _CaptchaBoxState extends State<CaptchaBox> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       height: _height,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: palette.card,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: palette.line),
-      ),
       clipBehavior: Clip.antiAlias,
       child: WebViewWidget(controller: _controller),
     );
