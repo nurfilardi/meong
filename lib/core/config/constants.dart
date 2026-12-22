@@ -7,7 +7,6 @@ abstract final class AppConstants {
   static const String donateUrl = 'https://trakteer.id/nurfilardi';
   static const String telegramUrl = 'https://t.me/filzdev';
   static const String apiUrl = 'https://catbox.moe/user/api.php';
-  static const String filesBaseUrl = 'https://files.catbox.moe';
 
   /// Batas ukuran upload: 200 MB.
   static const int maxUploadBytes = 200 * 1024 * 1024;

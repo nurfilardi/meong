@@ -28,12 +28,18 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | `SfxPlayer` memakai satu AudioPlayer per jenis suara | Suara open/pop/swipe/success bisa tumpang tindih tanpa saling memotong. |
 | 2026-12-22 | Album disimpan lokal di tabel drift `Albums`; pembuatan lewat catbox butuh userhash | Belum ada API daftar/hapus album di catbox; hapus album hanya menghapus catatan lokal dan dialog menjelaskannya. |
 | 2026-12-22 | Model album domain bernama `Album`; data class drift diberi `@DataClassName('AlbumRow')` | Menghindari bentrok nama antara model fitur dan hasil generate drift. |
-| 2026-12-22 | Tema dan mute dibaca di bootstrap lalu di-override ke provider | Menghindari kedipan tema/suara saat mulai; perubahan di Akun langsung disimpan ke preferensi. |
+| 2026-12-22 | Tema dan mute dibaca di bootstrap lalu di-override ke provider | Menghindari kedipan tema/suara saat mulai; perubahan di Setting langsung disimpan ke preferensi. |
 | 2026-12-22 | Share Android memakai `receive_sharing_intent`; file diunggah berurutan dan teks URL lewat `urlupload` | File dari share langsung masuk riwayat; `ShareIntentListener` hanya diaktifkan di bootstrap agar widget test tidak memanggil plugin. |
-| 2026-12-22 | Ekspor/impor JSON di Akun memakai `FilePicker.saveFile`/`pickFile` dan repository riwayat file | Format cadangan tetap kompatibel; file album belum termasuk cadangan. |
+| 2026-12-22 | Ekspor/impor JSON di Setting memakai `FilePicker.saveFile`/`pickFile` dan repository riwayat file | Format cadangan tetap kompatibel; file album belum termasuk cadangan. |
 | 2026-12-22 | Grid file memakai masonry dengan rasio asli foto/video; foto dan frame video diambil dari URL asli | Layout ala Pinterest; video memakai frame pertama dan durasi, audio memakai artwork bawaan + durasi. |
 | 2026-12-22 | Tombol unduh di detail memakai Dio + `FilePicker.saveFile` | Bisa menyimpan semua jenis file ke penyimpanan perangkat lewat pemilih Android; dibatasi memori perangkat untuk file besar. |
-| 2026-12-22 | Galeri memakai `FileType.media` | Agar pengguna bisa memilih foto sekaligus video dari galeri. |
+| 2026-12-22 | Galeri memakai `image_picker.pickMedia()` + Android Photo Picker; File memakai `file_picker` | FileType.media membuka file manager, bukan galeri; image_picker menampilkan pemilih galeri foto+video. |
 | 2026-12-22 | Input sambutan diubah menjadi userhash catbox (opsional) | Userhash langsung tersimpan di secure storage dan dipakai untuk hapus/album; nama tidak lagi diminta. |
-| 2026-12-22 | Ikon peluncur kucing statis + splash Android 12 animasi vektor kucing | Launcher Android tidak mendukung ikon animasi; animasi kucing ditampilkan saat splash. |
+| 2026-12-22 | Ikon, splash native, splash Flutter, dan onboarding memakai maskot kucing dalam kerdus yang sama | Menghilangkan perbedaan visual splash; launcher tetap statis karena batasan Android. |
 | 2026-12-22 | Error HTTP catbox dipetakan dari body respons sebelum fallback server | Pesan "catbox sedang bermasalah" tidak muncul untuk error userhash/album yang sebenarnya. |
+| 2026-12-22 | Catbox 412 "Not signed in!" / "Userhash supplied doesn't have a user." dipetakan ke unauthorized | Userhash tersimpan tidak valid tidak lagi disamarkan sebagai error server/upload umum. |
+| 2026-12-22 | Input userhash sambutan terlihat, tanpa batas 64 karakter, punya tombol Lanjut, dan memuat hash tersimpan | Mencegah hash terpotong/salah ketik; sambutan tetap tidak bisa dilewati. |
+| 2026-12-22 | Gambar memakai `CachedNetworkImageProvider` + cache rasio + placeholder statis | Mengurangi loading berulang, menjaga layout masonry stabil, dan tidak ada spinner berkedip. |
+| 2026-12-22 | Tab Akun diganti Setting; Tentang aplikasi memakai `package_info_plus` + `url_launcher` | Menampilkan paket, versi, developer Nurfil Ardi, repo GitHub, Trakteer, dan Telegram @filzdev. |
+| 2026-12-22 | Dead code dihapus: `AppException`, `Result`, nama pengguna lama, cat_box lama, `filesBaseUrl` | Menjaga struktur sesuai AGENTS dan mengurangi kode tak terpakai. |
+| 2026-12-22 | Animasi memakai `SprungCurve` (SpringSimulation), `CatBoxLoop`, SplashGate, dan transisi halaman fade+slide | Referensi pola spring dari repo GitHub `lukepighetti/sprung` dan `mirarr-app/mirarr`; gerakan lebih halus. |

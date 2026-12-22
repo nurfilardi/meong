@@ -11,8 +11,10 @@
 
 Terakhir diperbarui: 2026-12-22
 
-Semua tahap 1-6 selesai. CI terakhir: 51055901543 (analyze, test, build APK release).
+Semua tahap 1-6 selesai. CI terakhir: 51075167516 (analyze, test, build APK release).
 
-Pembaruan v1.1.0: preview media asli + masonry Pinterest, durasi video/audio,
-thumbnail audio bawaan, tombol unduh, ikon kucing + splash animasi, input
-userhash saat sambutan, galeri foto+video, dan pemetaan error album catbox.
+Pembaruan v1.1.0 (build 3): perbaikan userhash/upload/album, galeri foto+video
+memakai Android Photo Picker, cache gambar + placeholder stabil, tab Setting
+dengan Tentang aplikasi (paket, versi, developer, repo, Trakteer, Telegram),
+splash dan ikon kucing keluar-masuk kerdus yang seragam, onboarding interaktif
+tanpa lewati, animasi halaman/spring lebih halus, dan pembersihan dead code.
