@@ -67,6 +67,8 @@
   "authRegisterSubtitle": "Buat akun catbox.moe baru.",
   "authRegistering": "Mendaftar…",
   "authCaptchaRequired": "Selesaikan captcha dulu.",
+  "captchaVerify": "Saya bukan robot",
+  "captchaVerified": "Terverifikasi",
   "authFillRegister": "Isi username, email, dan password.",
   "authForgot": "Lupa password?",
   "authForgotTitle": "Atur ulang kata sandi",

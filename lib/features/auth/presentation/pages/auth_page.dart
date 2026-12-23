@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/meong_mascot.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/auth/presentation/widgets/auth_field.dart';
-import 'package:lottie/lottie.dart';
 import 'package:meong/features/auth/presentation/widgets/captcha_box.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -360,23 +360,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: SizedBox(
+                    child: MeongMascot(
+                      covering: _passwordFocus.hasFocus,
                       height: 170,
-                      child: FittedBox(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Lottie.asset(
-                            _passwordFocus.hasFocus
-                                ? 'assets/animations/cat_cover.json'
-                                : 'assets/animations/cat_box.json',
-                            key: ValueKey(_passwordFocus.hasFocus),
-                            width: 260,
-                            height: 240,
-                            repeat: true,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),

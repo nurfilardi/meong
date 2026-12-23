@@ -70,3 +70,5 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | `AnimatedContainer` CaptchaBox tanpa `clipBehavior` | `clipBehavior` tanpa `decoration` memicu assert/crash sehingga WebView captcha tidak pernah tampil. |
 | 2026-12-22 | Popup challenge reCAPTCHA ditampilkan lewat inline visibility + z-index | `body *{visibility:hidden}` ikut menyembunyikan bframe; sekarang container challenge dibuka saat Google menampilkannya. |
 | 2026-12-22 | Animasi Lottie diperbaiki (easing, urutan shapes, posisi flap) dan `Reveal` dipakai di grid, setting, auth | Mata kucing terlihat; tampilan tidak hanya maskot yang dianimasikan. |
+| 2026-12-22 | Captcha memakai tombol verifikasi + popup WebView reCAPTCHA | Menghindari WebView inline yang menyebabkan crash/tinggi card; popup menampilkan reCAPTCHA dan challenge dengan ruang cukup. |
+| 2026-12-22 | Maskot auth memakai `MeongMascot` custom painter dengan paw penutup mata; splash memakai `CatBoxLoop` | Satu gambar maskot konsisten; mata selalu terlihat dan paw beranimasi menutup saat password difokuskan. |

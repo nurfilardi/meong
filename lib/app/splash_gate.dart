@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
-import 'package:lottie/lottie.dart';
+import 'package:meong/design_system/components/cat_box.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
 /// Menampilkan splash kucing Meong lalu bertransisi halus ke aplikasi.
@@ -74,13 +74,7 @@ class _SplashView extends StatelessWidget {
                 style: Theme.of(context).textTheme.displayLarge,
               ),
               const SizedBox(height: AppSpacing.xl),
-              Lottie.asset(
-                'assets/animations/cat_box.json',
-                width: 260,
-                height: 240,
-                repeat: true,
-                fit: BoxFit.contain,
-              ),
+              const CatBoxLoop(),
             ],
           ),
         ),

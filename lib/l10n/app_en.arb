@@ -83,6 +83,8 @@
   "authRegisterSubtitle": "Create a new catbox.moe account.",
   "authRegistering": "Registering…",
   "authCaptchaRequired": "Complete the captcha first.",
+  "captchaVerify": "I'm not a robot",
+  "captchaVerified": "Verified",
   "authFillRegister": "Fill username, email, and password.",
   "authForgot": "Forgot password?",
   "authForgotTitle": "Reset password",

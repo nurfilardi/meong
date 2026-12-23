@@ -71,3 +71,7 @@ Build 17: perbaiki crash CaptchaBox (clipBehavior tanpa decoration), tampilkan
 popup challenge dengan benar, perbaiki animasi Lottie (easing/urutan shapes/
 bunga api kerdus), dan tambah animasi Reveal di halaman utama, setting, auth,
 dan ikon navigasi.
+
+Build 18: captcha dipindah ke popup (tombol Saya bukan robot), maskot
+tunggal MeongMascot dengan tangan menutup mata saat password, splash memakai
+CatBoxLoop yang sama; aset Lottie yang tidak terpakai dihapus.

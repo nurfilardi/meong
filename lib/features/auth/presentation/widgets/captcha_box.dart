@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/core/config/constants.dart';
 import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/design_system/tokens/radius.dart';
+import 'package:meong/design_system/tokens/spacing.dart';
+import 'package:meong/l10n/generated/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Menampilkan widget reCAPTCHA catbox.moe saja di dalam WebView.
+/// Tombol verifikasi; reCAPTCHA catbox.moe dibuka di popup.
 class CaptchaBox extends StatefulWidget {
   const CaptchaBox({super.key, required this.onToken});
 
@@ -16,104 +20,147 @@ class CaptchaBox extends StatefulWidget {
 }
 
 class _CaptchaBoxState extends State<CaptchaBox> {
-  late final WebViewController _controller;
-  double _height = 96;
-  Timer? _fallbackTimer;
+  bool _verified = false;
+  Timer? _expiry;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller =
-        WebViewController()
-          ..setJavaScriptMode(JavaScriptMode.unrestricted)
-          ..setBackgroundColor(Colors.transparent)
-          ..addJavaScriptChannel(
-            'MeongCaptcha',
-            onMessageReceived: (message) => widget.onToken(message.message),
-          )
-          ..addJavaScriptChannel(
-            'MeongCaptchaState',
-            onMessageReceived: (message) {
-              if (!mounted) return;
-              final next = message.message == 'expanded' ? 600.0 : 96.0;
-              if (next != _height) setState(() => _height = next);
-            },
-          )
-          ..setNavigationDelegate(
-            NavigationDelegate(onPageFinished: (_) => unawaited(_inject())),
-          )
-          ..loadRequest(Uri.parse(AppConstants.registerUrl));
-    _fallbackTimer = Timer(const Duration(seconds: 2), _inject);
-  }
-
-  Future<void> _inject() async {
-    if (!mounted) return;
-    final background = context.palette.bg.toARGB32().toRadixString(16);
-    final hex = background.padLeft(8, '0').substring(2);
-    try {
-      await _controller.runJavaScript('''
-(function(){
-  if (!document.head || document.getElementById('meong-captcha-style')) return;
-  var style=document.createElement('style');
-  style.id='meong-captcha-style';
-  style.textContent=
-    'html,body{background:#$hex!important;margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important;}' +
-    'body *{visibility:hidden!important;}' +
-    '.g-recaptcha,.g-recaptcha *{visibility:visible!important;}' +
-    '.g-recaptcha{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1!important;}';
-  document.head.appendChild(style);
-  var last='', lastMode='';
-  if (window.__meongCaptchaTimer) clearInterval(window.__meongCaptchaTimer);
-  window.__meongCaptchaTimer=setInterval(function(){
-    try {
-      var t=(window.grecaptcha && grecaptcha.getResponse && grecaptcha.getResponse()) || '';
-      if (t !== last) { last=t; MeongCaptcha.postMessage(t); }
-      var f=document.querySelector('iframe[src*="bframe"]');
-      var open=false;
-      if (f) {
-        var box=f;
-        while (box.parentElement && box.parentElement !== document.body) box=box.parentElement;
-        var inlineVisibility=box.style.visibility;
-        var inlineTop=box.style.top;
-        open=inlineVisibility !== 'hidden' && inlineTop !== '-10000px';
-        if (open) {
-          box.style.setProperty('visibility','visible','important');
-          box.style.setProperty('opacity','1','important');
-          box.style.setProperty('top','0px','important');
-          box.style.setProperty('left', Math.max(0, (innerWidth - f.offsetWidth) / 2) + 'px','important');
-          box.querySelectorAll('*').forEach(function(e){ e.style.setProperty('visibility','inherit','important'); });
-        } else {
-          box.style.removeProperty('visibility');
-          box.style.removeProperty('opacity');
-          box.style.removeProperty('top');
-          box.style.removeProperty('left');
-        }
-      }
-      var mode=open ? 'expanded' : 'compact';
-      if (mode !== lastMode) { lastMode=mode; MeongCaptchaState.postMessage(mode); }
-    } catch(e) {}
-  },300);
-})();
-''');
-    } catch (_) {
-      // Halaman belum siap; fallback timer akan mencoba lagi.
-    }
+  Future<void> _open() async {
+    FocusScope.of(context).unfocus();
+    final token = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CaptchaDialog(),
+    );
+    if (!mounted || token == null || token.isEmpty) return;
+    setState(() => _verified = true);
+    widget.onToken(token);
+    _expiry?.cancel();
+    _expiry = Timer(const Duration(seconds: 110), () {
+      if (!mounted) return;
+      setState(() => _verified = false);
+      widget.onToken(null);
+    });
   }
 
   @override
   void dispose() {
-    _fallbackTimer?.cancel();
+    _expiry?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      height: _height,
-      width: double.infinity,
-      child: WebViewWidget(controller: _controller),
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return OutlinedButton.icon(
+      onPressed: _verified ? null : _open,
+      icon: Icon(
+        _verified ? Icons.check_circle_rounded : Icons.shield_outlined,
+        color: palette.accent,
+      ),
+      label: Text(_verified ? l10n.captchaVerified : l10n.captchaVerify),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        foregroundColor: palette.ink,
+        backgroundColor: palette.card,
+        side: BorderSide(color: palette.line),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
+    );
+  }
+}
+
+class _CaptchaDialog extends StatefulWidget {
+  const _CaptchaDialog();
+
+  @override
+  State<_CaptchaDialog> createState() => _CaptchaDialogState();
+}
+
+class _CaptchaDialogState extends State<_CaptchaDialog> {
+  static const _siteKey = '6LehIwUTAAAAADa6wPZOdkt3YKRCXX4BlvfDaHVo';
+
+  WebViewController? _controller;
+  bool _closed = false;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final background = context.palette.card.toARGB32().toRadixString(16);
+    final hex = background.padLeft(8, '0').substring(2);
+    _controller =
+        WebViewController()
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..addJavaScriptChannel(
+            'MeongCaptcha',
+            onMessageReceived: (message) {
+              if (!mounted || _closed) return;
+              _closed = true;
+              Navigator.of(context).pop(message.message);
+            },
+          )
+          ..loadHtmlString(_html(hex), baseUrl: AppConstants.registerUrl);
+  }
+
+  String _html(String hex) {
+    return '''
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#$hex;}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.g-recaptcha{transform:scale(0.85);transform-origin:center;}
+</style>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body>
+<div class="g-recaptcha" data-sitekey="$_siteKey" data-callback="done"></div>
+<script>function done(t){ MeongCaptcha.postMessage(t); }</script>
+</body>
+</html>
+''';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final controller = _controller;
+    final height = math.min(600.0, MediaQuery.sizeOf(context).height * 0.8);
+    return Dialog(
+      insetPadding: const EdgeInsets.all(AppSpacing.md),
+      backgroundColor: palette.card,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: SizedBox(
+        width: 400,
+        height: height,
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                tooltip: l10n.uploadCancel,
+                icon: Icon(Icons.close_rounded, color: palette.ink),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Expanded(
+              child: controller == null
+                  ? const SizedBox.shrink()
+                  : WebViewWidget(controller: controller),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
