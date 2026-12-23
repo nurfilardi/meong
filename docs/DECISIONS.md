@@ -82,3 +82,7 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Impor album dari URL langsung memilih tab File (beranda) setelah berhasil | Tab aktif dikelola `homeTabProvider` sehingga navigasi antar fitur konsisten. |
 | 2026-12-22 | Tahap beri makan/upload file di onboarding punya tombol Lewati | Animasi sambutan tetap interaktif, tetapi pengguna tidak wajib mengupload file saat onboarding. |
 | 2026-12-22 | Album disimpan per pemilik (username catbox) dengan migrasi schema v2 | Album dari akun lama tidak tercampur; album lama tanpa owner tidak ditampilkan dan bisa diimpor ulang. |
+| 2026-12-22 | Hapus album memanggil `deletealbum` catbox lalu menghapus record lokal | `short` diambil dari URL `/c/<short>`; tanpa userhash atau short valid, penghapusan ditolak. |
+| 2026-12-22 | Fitur impor album dihapus beserta client/domain/UI/terjemahannya | Menghilangkan kode yang tidak dipakai dan menyederhanakan alur album berbasis API. |
+| 2026-12-22 | Status onboarding disimpan per username akun (`settings_onboarding_seen_<username>`) | Setiap akun catbox memiliki status sambutan sendiri. |
+| 2026-12-22 | Foreground adaptive icon dirender pada 108/162/216/324/432 px | Ukuran sesuai standar densitas Android agar ikon tidak buram. |

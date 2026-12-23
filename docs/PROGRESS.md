@@ -96,3 +96,8 @@ file onboarding bisa dilewati lewat tombol Lewati.
 
 Build 23: album diberi kolom owner per username akun catbox; migrasi schema
 v2 menambah kolom; daftar album hanya menampilkan milik akun yang login.
+
+Build 24: hapus album memakai API deletealbum (short dari URL album) lalu
+menghapus catatan lokal; fitur impor album dan client album dihapus; onboarding
+disimpan per akun catbox; ikon adaptive foreground dirender di ukuran densitas
+standar (108-432px).

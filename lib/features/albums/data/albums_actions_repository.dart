@@ -2,22 +2,15 @@ import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/albums_repository.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/core/network/catbox_album_client.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/domain/albums_actions.dart';
 
 /// Implementasi aksi album dengan catbox dan drift.
 class AlbumsActionsRepository implements AlbumsActions {
-  AlbumsActionsRepository(
-    this._client,
-    this._albumClient,
-    this._albums,
-    this._storage,
-  );
+  AlbumsActionsRepository(this._client, this._albums, this._storage);
 
   final CatboxClient _client;
-  final CatboxAlbumClient _albumClient;
   final AlbumsRepository _albums;
   final SecureStorage _storage;
 
@@ -72,30 +65,40 @@ class AlbumsActionsRepository implements AlbumsActions {
   }
 
   @override
-  Future<Album> importUrl(String url) async {
-    final data = await _albumClient.fetch(url);
+  Future<void> remove(Album album) async {
+    final String? userhash;
     try {
-      return await _albums.add(
-        Album(
-          id: 0,
-          title: data.title,
-          description: data.description,
-          url: url.trim(),
-          fileNames: data.files.map((file) => file.fileName).toList(),
-          createdAt: data.createdAt,
-        ),
-      );
+      final value = (await _storage.readUserhash())?.trim() ?? '';
+      userhash = value.isEmpty ? null : value;
+    } catch (_) {
+      throw const Failure(FailureCode.storage);
+    }
+    if (userhash == null) {
+      throw const Failure(FailureCode.unauthorized);
+    }
+    final short = _albumShort(album.url);
+    if (short == null) {
+      throw const Failure(FailureCode.albumFailed);
+    }
+    await _client.deleteAlbum(userhash: userhash, short: short);
+    try {
+      await _albums.remove(album.id);
     } catch (_) {
       throw const Failure(FailureCode.storage);
     }
   }
 
-  @override
-  Future<void> removeLocal(int id) async {
-    try {
-      await _albums.remove(id);
-    } catch (_) {
-      throw const Failure(FailureCode.storage);
+  String? _albumShort(String? url) {
+    if (url == null) return null;
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null) return null;
+    final segments = uri.pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .toList(growable: false);
+    if (segments.length < 2 || segments[segments.length - 2] != 'c') {
+      return null;
     }
+    final short = segments.last.trim();
+    return short.isEmpty ? null : short;
   }
 }

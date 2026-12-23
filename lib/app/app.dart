@@ -64,13 +64,16 @@ class AuthGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seenOnboarding = ref.watch(onboardingSeenProvider);
     if (requireLogin) {
       final auth = ref.watch(authSessionProvider);
       if (auth.isLoading) return const _AuthLoadingView();
       if (auth.hasError || auth.value == null) return const AuthPage();
     }
-    if (showOnboarding && !seenOnboarding) return const OnboardingPage();
+    if (showOnboarding) {
+      final seen = ref.watch(onboardingSeenProvider);
+      if (seen.isLoading) return const _AuthLoadingView();
+      if (seen.value != true) return const OnboardingPage();
+    }
     const router = AppRouter();
     return listenForShares
         ? const ShareIntentListener(child: router)

@@ -16,7 +16,6 @@ import 'package:meong/core/database/app_database.dart';
 import 'package:meong/core/database/drift_albums_repository.dart';
 import 'package:meong/core/database/drift_files_repository.dart';
 import 'package:meong/core/database/files_repository.dart';
-import 'package:meong/core/network/catbox_album_client.dart';
 import 'package:meong/core/network/catbox_auth_client.dart';
 import 'package:meong/core/network/catbox_client.dart';
 import 'package:meong/core/network/dio_provider.dart';
@@ -86,10 +85,6 @@ final catboxAuthClientProvider = Provider<CatboxAuthClient>((ref) {
   return CatboxAuthClient();
 });
 
-final catboxAlbumClientProvider = Provider<CatboxAlbumClient>((ref) {
-  return CatboxAlbumClient(ref.watch(dioProvider));
-});
-
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
     ref.watch(catboxAuthClientProvider),
@@ -113,10 +108,11 @@ final accountFilesProvider = FutureProvider<List<StoredFile>>((ref) async {
   return ref.watch(catboxAuthClientProvider).fetchFiles(cookie);
 });
 
-/// Menandai sambutan sudah selesai tanpa perlu navigasi manual.
-final onboardingSeenProvider = NotifierProvider<OnboardingSeenNotifier, bool>(
-  OnboardingSeenNotifier.new,
-);
+/// Status sambutan per akun catbox yang sedang login.
+final onboardingSeenProvider =
+    AsyncNotifierProvider<OnboardingSeenNotifier, bool>(
+      OnboardingSeenNotifier.new,
+    );
 
 /// Indeks tab utama (0 File/beranda, 1 Album, 2 Setting).
 final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
@@ -151,13 +147,22 @@ class LocaleNotifier extends Notifier<Locale?> {
   }
 }
 
-class OnboardingSeenNotifier extends Notifier<bool> {
+class OnboardingSeenNotifier extends AsyncNotifier<bool> {
   @override
-  bool build() => false;
+  Future<bool> build() async {
+    final session = await ref.watch(authSessionProvider.future);
+    if (session == null) return false;
+    return ref.watch(appPreferencesProvider).onboardingSeen(session.username);
+  }
 
   Future<void> markSeen() async {
-    state = true;
-    await ref.read(appPreferencesProvider).setOnboardingSeen(true);
+    final session = await ref.read(authSessionProvider.future);
+    state = const AsyncData(true);
+    if (session != null) {
+      await ref
+          .read(appPreferencesProvider)
+          .setOnboardingSeen(session.username, true);
+    }
   }
 }
 
@@ -185,7 +190,6 @@ final filesActionsProvider = Provider<FilesActions>((ref) {
 final albumsActionsProvider = Provider<AlbumsActions>((ref) {
   return AlbumsActionsRepository(
     ref.watch(catboxClientProvider),
-    ref.watch(catboxAlbumClientProvider),
     ref.watch(albumsRepositoryProvider),
     ref.watch(secureStorageProvider),
   );

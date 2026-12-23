@@ -4,7 +4,6 @@ import 'package:meong/app/di.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
-import 'package:meong/design_system/components/url_input_dialog.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
@@ -15,30 +14,6 @@ import 'package:meong/l10n/generated/app_localizations.dart';
 
 class AlbumsPage extends ConsumerWidget {
   const AlbumsPage({super.key});
-
-  Future<void> _importAlbum(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final url = await showUrlInputDialog(
-      context,
-      title: l10n.albumImportTitle,
-      hint: l10n.albumImportHint,
-      submitLabel: l10n.albumImportAction,
-    );
-    if (url == null || !context.mounted) return;
-    try {
-      await ref.read(albumsActionsProvider).importUrl(url);
-      ref.invalidate(albumsProvider);
-      ref.read(homeTabProvider.notifier).select(0);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.albumImported)));
-    } on Failure catch (failure) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(failure.message(l10n))),
-      );
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnknown)));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,13 +61,6 @@ class AlbumsPage extends ConsumerWidget {
                   onPressed: () => showCreateAlbumSheet(context),
                 ),
               ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            MButton(
-              label: l10n.albumImport,
-              icon: Icons.link_rounded,
-              variant: MButtonVariant.ghost,
-              onPressed: () => _importAlbum(context, ref),
             ),
             const SizedBox(height: AppSpacing.xl),
             Expanded(

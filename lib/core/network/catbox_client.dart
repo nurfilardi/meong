@@ -74,6 +74,28 @@ class CatboxClient {
     }
   }
 
+  Future<void> deleteAlbum({
+    required String userhash,
+    required String short,
+  }) async {
+    if (userhash.trim().isEmpty) {
+      throw const Failure(FailureCode.unauthorized);
+    }
+    if (short.trim().isEmpty) {
+      throw const Failure(FailureCode.albumFailed);
+    }
+
+    final form = FormData();
+    form.fields.add(const MapEntry('reqtype', 'deletealbum'));
+    form.fields.add(MapEntry('userhash', userhash.trim()));
+    form.fields.add(MapEntry('short', short.trim()));
+
+    final body = await _post(form, fallback: FailureCode.albumFailed);
+    if (body.toLowerCase() != 'ok') {
+      throw Failure(_bodyFailure(body, FailureCode.albumFailed));
+    }
+  }
+
   Future<String> createAlbum({
     required String userhash,
     required String title,

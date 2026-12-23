@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meong/app/app.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
+import 'package:meong/core/auth/auth_session.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
@@ -17,14 +18,19 @@ import 'package:meong/design_system/components/m_button.dart';
 class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
 
-  bool seen = false;
+  final seenAccounts = <String>{};
 
   @override
-  Future<bool> onboardingSeen() async => seen;
+  Future<bool> onboardingSeen(String username) async =>
+      seenAccounts.contains(username);
 
   @override
-  Future<void> setOnboardingSeen(bool value) async {
-    seen = value;
+  Future<void> setOnboardingSeen(String username, bool value) async {
+    if (value) {
+      seenAccounts.add(username);
+    } else {
+      seenAccounts.remove(username);
+    }
   }
 }
 
@@ -69,6 +75,9 @@ Future<void> _pumpFirstRun(
     ProviderScope(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
+        authSessionProvider.overrideWith(
+          (ref) async => const AuthSession(username: 'filzdev'),
+        ),
         sfxPlayerProvider.overrideWithValue(sfx),
         uploadControllerProvider.overrideWith(_FakeUploadController.new),
         accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
@@ -118,7 +127,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(prefs.seen, isTrue);
+    expect(prefs.seenAccounts, contains('filzdev'));
     expect(find.text('No files yet'), findsOneWidget);
   });
 }

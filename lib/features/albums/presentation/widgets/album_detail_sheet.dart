@@ -86,7 +86,7 @@ class _AlbumDetailSheetState extends ConsumerState<AlbumDetailSheet> {
       _error = null;
     });
     try {
-      await ref.read(albumsActionsProvider).removeLocal(widget.album.id);
+      await ref.read(albumsActionsProvider).remove(widget.album);
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.albumRemoved)),

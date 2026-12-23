@@ -16,7 +16,6 @@ Future<void> bootstrap({required AppEnv env}) async {
   final picker = ImagePickerPlatform.instance;
   if (picker is ImagePickerAndroid) picker.useAndroidPhotoPicker = true;
   final preferences = AppPreferences(SecureStorage());
-  final seenOnboarding = await preferences.onboardingSeen();
   final languageCode = await preferences.languageCode();
   final locale = languageCode == 'en' || languageCode == 'id'
       ? Locale(languageCode!)
@@ -34,7 +33,7 @@ Future<void> bootstrap({required AppEnv env}) async {
         localeProvider.overrideWith(() => LocaleNotifier(locale)),
       ],
       child: MeongApp(
-        showOnboarding: !seenOnboarding,
+        showOnboarding: true,
         listenForShares: true,
         showSplash: true,
         requireLogin: true,

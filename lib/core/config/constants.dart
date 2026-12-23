@@ -33,7 +33,7 @@ abstract final class AppConstants {
   static const String keyUserhash = 'catbox_userhash';
   static const String keyThemeMode = 'settings_theme_mode';
   static const String keyMuted = 'settings_muted';
-  static const String keyOnboardingSeen = 'settings_onboarding_seen';
+  static const String keyOnboardingSeenPrefix = 'settings_onboarding_seen_';
   static const String keyLanguage = 'settings_language';
   static const String keyCatboxUsername = 'catbox_username';
   static const String keyCatboxSession = 'catbox_session';

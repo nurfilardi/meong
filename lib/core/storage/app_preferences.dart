@@ -8,21 +8,21 @@ class AppPreferences {
 
   final SecureStorage _storage;
 
-  Future<bool> onboardingSeen() async {
+  Future<bool> onboardingSeen(String username) async {
     try {
-      return await _storage.readString(AppConstants.keyOnboardingSeen) ==
-          'true';
+      final key =
+          '${AppConstants.keyOnboardingSeenPrefix}${username.trim().toLowerCase()}';
+      return await _storage.readString(key) == 'true';
     } catch (_) {
       return false;
     }
   }
 
-  Future<void> setOnboardingSeen(bool value) async {
+  Future<void> setOnboardingSeen(String username, bool value) async {
     try {
-      await _storage.writeString(
-        AppConstants.keyOnboardingSeen,
-        value.toString(),
-      );
+      final key =
+          '${AppConstants.keyOnboardingSeenPrefix}${username.trim().toLowerCase()}';
+      await _storage.writeString(key, value.toString());
     } catch (_) {
       // Abaikan.
     }

@@ -1,7 +1,7 @@
 name: meong
 description: "Meong — klien tidak resmi open source (MIT) untuk catbox.moe."
 publish_to: 'none'
-version: 1.1.0+23
+version: 1.1.0+24
 
 environment:
   sdk: ^3.14.0
