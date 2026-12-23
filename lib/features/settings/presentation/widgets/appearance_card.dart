@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/app_navigator.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/language_selector.dart';
 import 'package:meong/design_system/components/m_chip.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
@@ -53,7 +54,15 @@ class AppearanceCard extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.settingsLanguage, style: textTheme.labelMedium),
           const SizedBox(height: AppSpacing.sm),
+          LanguageSelector(
+            languageCode: Localizations.localeOf(context).languageCode,
+            onSelected: (code) =>
+                ref.read(localeProvider.notifier).setLocale(code),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(

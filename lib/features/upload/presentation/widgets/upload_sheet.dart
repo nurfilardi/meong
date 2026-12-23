@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/design_system/components/m_sheet.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
@@ -9,18 +10,24 @@ import 'package:meong/design_system/tokens/typography.dart';
 import 'package:meong/features/upload/domain/upload_source.dart';
 import 'package:meong/features/upload/presentation/controllers/upload_controller.dart';
 import 'package:meong/features/upload/presentation/widgets/upload_status_views.dart';
-import 'package:meong/features/upload/presentation/widgets/upload_url_dialog.dart';
+import 'package:meong/design_system/components/url_input_dialog.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-Future<void> showUploadSheet(BuildContext context) {
-  return showMSheet<void>(
+Future<StoredFile?> showUploadSheet(
+  BuildContext context, {
+  bool returnOnSuccess = false,
+}) {
+  return showMSheet<StoredFile?>(
     context,
-    builder: (sheetContext) => const UploadSheet(),
+    builder: (sheetContext) =>
+        UploadSheet(returnOnSuccess: returnOnSuccess),
   );
 }
 
 class UploadSheet extends ConsumerStatefulWidget {
-  const UploadSheet({super.key});
+  const UploadSheet({super.key, this.returnOnSuccess = false});
+
+  final bool returnOnSuccess;
 
   @override
   ConsumerState<UploadSheet> createState() => _UploadSheetState();
@@ -35,6 +42,11 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<UploadState>(uploadControllerProvider, (previous, next) {
+      if (widget.returnOnSuccess && next is UploadSuccess) {
+        Navigator.of(context).pop(next.file);
+      }
+    });
     final state = ref.watch(uploadControllerProvider);
 
     return AnimatedSwitcher(
@@ -49,7 +61,12 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
             ref.read(uploadControllerProvider.notifier).pick(UploadSource.file);
           },
           onUrl: () async {
-            final url = await showUploadUrlDialog(context);
+            final url = await showUrlInputDialog(
+              context,
+              title: AppLocalizations.of(context).uploadUrlTitle,
+              hint: AppLocalizations.of(context).uploadUrlHint,
+              submitLabel: AppLocalizations.of(context).uploadStart,
+            );
             if (url == null || !context.mounted) return;
             await ref.read(uploadControllerProvider.notifier).uploadUrl(url);
           },

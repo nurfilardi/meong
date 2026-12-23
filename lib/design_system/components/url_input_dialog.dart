@@ -6,21 +6,39 @@ import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-Future<String?> showUploadUrlDialog(BuildContext context) {
+/// Dialog input URL bersama untuk upload file dan impor album.
+Future<String?> showUrlInputDialog(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  required String submitLabel,
+}) {
   return showDialog<String>(
     context: context,
-    builder: (_) => const UploadUrlDialog(),
+    builder: (_) => _UrlInputDialog(
+      title: title,
+      hint: hint,
+      submitLabel: submitLabel,
+    ),
   );
 }
 
-class UploadUrlDialog extends StatefulWidget {
-  const UploadUrlDialog({super.key});
+class _UrlInputDialog extends StatefulWidget {
+  const _UrlInputDialog({
+    required this.title,
+    required this.hint,
+    required this.submitLabel,
+  });
+
+  final String title;
+  final String hint;
+  final String submitLabel;
 
   @override
-  State<UploadUrlDialog> createState() => _UploadUrlDialogState();
+  State<_UrlInputDialog> createState() => _UrlInputDialogState();
 }
 
-class _UploadUrlDialogState extends State<UploadUrlDialog> {
+class _UrlInputDialogState extends State<_UrlInputDialog> {
   final _controller = TextEditingController();
   String? _error;
 
@@ -43,13 +61,12 @@ class _UploadUrlDialogState extends State<UploadUrlDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
-
     return AlertDialog(
       backgroundColor: palette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sheet),
       ),
-      title: Text(l10n.uploadUrlTitle),
+      title: Text(widget.title),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -58,7 +75,7 @@ class _UploadUrlDialogState extends State<UploadUrlDialog> {
         onSubmitted: (_) => _submit(),
         style: Theme.of(context).textTheme.bodyMedium,
         decoration: InputDecoration(
-          hintText: l10n.uploadUrlHint,
+          hintText: widget.hint,
           errorText: _error,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -79,7 +96,7 @@ class _UploadUrlDialogState extends State<UploadUrlDialog> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         MButton(
-          label: l10n.uploadStart,
+          label: widget.submitLabel,
           expanded: false,
           onPressed: _submit,
         ),

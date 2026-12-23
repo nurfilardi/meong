@@ -6,7 +6,7 @@ import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/tokens/motion.dart';
-import 'package:meong/features/onboarding/presentation/widgets/onboarding_feed_sheet.dart';
+import 'package:meong/features/upload/presentation/widgets/upload_sheet.dart';
 import 'package:meong/features/onboarding/presentation/widgets/onboarding_view.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -95,10 +95,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
 
   Future<void> _feed() async {
     if (_eating || _step != 1) return;
-    final name = await showOnboardingFeedSheet(context);
-    if (!mounted || name == null || name.isEmpty) return;
+    final file = await showUploadSheet(context, returnOnSuccess: true);
+    if (!mounted || file == null) return;
     setState(() {
-      _fileName = name;
+      _fileName = file.name;
       _step = 2;
       _dragOffset = Offset.zero;
     });
@@ -143,7 +143,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _popTimer?.cancel();
     _eatTimer?.cancel();
     _finishTimer?.cancel();
-    ref.read(onboardingSeenProvider.notifier).markSeen();
+    unawaited(ref.read(onboardingSeenProvider.notifier).markSeen());
     if (widget.isReplay) Navigator.of(context).maybePop();
   }
 
@@ -158,6 +158,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       fileName: _fileName,
       dragOffset: _dragOffset,
       confetti: _confetti,
+      languageCode: Localizations.localeOf(context).languageCode,
+      onLanguageSelected: (code) =>
+          ref.read(localeProvider.notifier).setLocale(code),
       onOpenMascot: _openMascot,
       onFeed: () => unawaited(_feed()),
     );

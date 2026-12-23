@@ -75,3 +75,6 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Semua maskot memakai `MeongMascot`; paws menutup mata hanya saat password fokus dan berisi teks | Konsisten di splash, login, dan onboarding; tangan belum menutup sebelum huruf pertama diketik. |
 | 2026-12-22 | Onboarding selalu muncul dan alur beri makan membuka sheet pemilih file nyata | File yang dipilih dianimasikan masuk ke maskot, konfeti, lalu aplikasi terbuka; status sambutan tidak lagi disimpan untuk melewati onboarding. |
 | 2026-12-22 | Ikon aplikasi dirender ulang dari SVG dengan `rsvg-convert` | Hasil mipmap lebih tajam dan konsisten dengan maskot kucing dalam kerdus. |
+| 2026-12-22 | Onboarding kembali sekali tampil dan memakai `UploadSheet` yang sama untuk beri makan | File yang dipilih benar-benar diupload ke akun lewat `UploadRepository`, lalu hasilnya dianimasikan dimakan maskot. |
+| 2026-12-22 | Bahasa aplikasi (ID/EN) disimpan di preferensi dan bisa dipilih di onboarding + Setting | `localeProvider` mengatur `MaterialApp.locale`; bootstrap membaca preferensi bahasa. |
+| 2026-12-22 | Dialog input URL dipakai bersama oleh upload URL dan impor album | Menghindari dua sistem input URL yang berbeda. |

@@ -80,3 +80,9 @@ Build 19: maskot tunggal MeongMascot dipakai di splash/auth/onboarding; paw
 menutup mata hanya saat password fokus dan sudah ada huruf; onboarding selalu
 muncul dan alur beri makan membuka sheet pilih file lalu maskot memakan file;
 ikon aplikasi dirender ulang dari SVG agar tajam.
+
+Build 20: onboarding sekali tampil lagi (preferensi tersimpan), alur beri
+makan memakai UploadSheet + UploadRepository yang sama dan benar-benar
+mengupload file ke akun; pilihan bahasa ID/EN di onboarding dan Setting;
+input URL upload/album memakai dialog bersama; kode sheet/picker khusus
+onboarding dihapus.

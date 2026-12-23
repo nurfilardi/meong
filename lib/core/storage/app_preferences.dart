@@ -8,6 +8,42 @@ class AppPreferences {
 
   final SecureStorage _storage;
 
+  Future<bool> onboardingSeen() async {
+    try {
+      return await _storage.readString(AppConstants.keyOnboardingSeen) ==
+          'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setOnboardingSeen(bool value) async {
+    try {
+      await _storage.writeString(
+        AppConstants.keyOnboardingSeen,
+        value.toString(),
+      );
+    } catch (_) {
+      // Abaikan.
+    }
+  }
+
+  Future<String?> languageCode() async {
+    try {
+      return await _storage.readString(AppConstants.keyLanguage);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setLanguageCode(String value) async {
+    try {
+      await _storage.writeString(AppConstants.keyLanguage, value);
+    } catch (_) {
+      // Abaikan.
+    }
+  }
+
   Future<String> catboxUsername() async {
     try {
       return (await _storage.readString(AppConstants.keyCatboxUsername))

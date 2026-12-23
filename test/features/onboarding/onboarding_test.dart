@@ -8,13 +8,24 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
-import 'package:meong/features/onboarding/data/onboarding_picker.dart';
+import 'package:meong/core/utils/file_category.dart';
+import 'package:meong/features/upload/domain/upload_source.dart';
+import 'package:meong/features/upload/presentation/controllers/upload_controller.dart';
 import 'package:meong/design_system/components/meong_mascot.dart';
 import 'package:meong/design_system/components/m_button.dart';
 
 class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
 
+  bool seen = false;
+
+  @override
+  Future<bool> onboardingSeen() async => seen;
+
+  @override
+  Future<void> setOnboardingSeen(bool value) async {
+    seen = value;
+  }
 }
 
 class _FakeSfx extends SfxPlayer {
@@ -26,9 +37,27 @@ class _FakeSfx extends SfxPlayer {
   }
 }
 
-class _FakePicker extends OnboardingPicker {
+class _FakeUploadController extends UploadController {
   @override
-  Future<String?> pickFileName() async => 'foto.jpg';
+  UploadState build() => const UploadIdle();
+
+  @override
+  Future<void> pick(UploadSource source) async {
+    state = UploadSuccess(
+      StoredFile(
+        id: 1,
+        url: 'https://files.catbox.moe/foto.jpg',
+        name: 'foto.jpg',
+        fileName: 'foto.jpg',
+        sizeBytes: 1024,
+        category: FileCategory.image,
+        createdAt: DateTime.utc(2026, 12, 22),
+      ),
+    );
+  }
+
+  @override
+  Future<void> uploadUrl(String url) async {}
 }
 
 Future<void> _pumpFirstRun(
@@ -41,7 +70,7 @@ Future<void> _pumpFirstRun(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
-        onboardingPickerProvider.overrideWithValue(_FakePicker()),
+        uploadControllerProvider.overrideWith(_FakeUploadController.new),
         accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const <Album>[]),
@@ -80,7 +109,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(MButton, 'Feed me'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MButton, 'Choose file'));
+    await tester.tap(find.text('File'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 400));
@@ -89,6 +118,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    expect(prefs.seen, isTrue);
     expect(find.text('No files yet'), findsOneWidget);
   });
 }

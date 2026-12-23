@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/language_selector.dart';
 import 'package:meong/design_system/components/meong_mascot.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
@@ -21,6 +22,8 @@ class OnboardingView extends StatelessWidget {
     required this.fileName,
     required this.dragOffset,
     required this.confetti,
+    required this.languageCode,
+    required this.onLanguageSelected,
     required this.onOpenMascot,
     required this.onFeed,
   });
@@ -33,6 +36,8 @@ class OnboardingView extends StatelessWidget {
   final String? fileName;
   final Offset dragOffset;
   final Animation<double> confetti;
+  final String languageCode;
+  final ValueChanged<String> onLanguageSelected;
   final VoidCallback onOpenMascot;
   final VoidCallback onFeed;
 
@@ -168,6 +173,23 @@ class OnboardingView extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.xs,
+                  right: AppSpacing.md,
+                ),
+                child: LanguageSelector(
+                  languageCode: languageCode,
+                  onSelected: onLanguageSelected,
+                  compact: true,
+                ),
               ),
             ),
           ),

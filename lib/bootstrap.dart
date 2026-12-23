@@ -16,6 +16,11 @@ Future<void> bootstrap({required AppEnv env}) async {
   final picker = ImagePickerPlatform.instance;
   if (picker is ImagePickerAndroid) picker.useAndroidPhotoPicker = true;
   final preferences = AppPreferences(SecureStorage());
+  final seenOnboarding = await preferences.onboardingSeen();
+  final languageCode = await preferences.languageCode();
+  final locale = languageCode == 'en' || languageCode == 'id'
+      ? Locale(languageCode!)
+      : null;
   final muted = await preferences.muted();
   final themeMode = themeModeFromString(await preferences.themeMode());
 
@@ -26,9 +31,10 @@ Future<void> bootstrap({required AppEnv env}) async {
         appPreferencesProvider.overrideWithValue(preferences),
         sfxPlayerProvider.overrideWithValue(SfxPlayer(muted)),
         themeModeProvider.overrideWith(() => ThemeModeNotifier(themeMode)),
+        localeProvider.overrideWith(() => LocaleNotifier(locale)),
       ],
       child: MeongApp(
-        showOnboarding: true,
+        showOnboarding: !seenOnboarding,
         listenForShares: true,
         showSplash: true,
         requireLogin: true,

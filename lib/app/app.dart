@@ -29,6 +29,7 @@ class MeongApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
     final gate = AuthGate(
       showOnboarding: showOnboarding,
       listenForShares: listenForShares,
@@ -40,6 +41,7 @@ class MeongApp extends ConsumerWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: showSplash ? SplashGate(child: gate) : gate,
