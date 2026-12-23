@@ -26,6 +26,7 @@ class OnboardingView extends StatelessWidget {
     required this.onLanguageSelected,
     required this.onOpenMascot,
     required this.onFeed,
+    required this.onSkipUpload,
   });
 
   final GlobalKey boxKey;
@@ -40,6 +41,7 @@ class OnboardingView extends StatelessWidget {
   final ValueChanged<String> onLanguageSelected;
   final VoidCallback onOpenMascot;
   final VoidCallback onFeed;
+  final VoidCallback onSkipUpload;
 
   String _subtitle(AppLocalizations l10n) {
     if (step == 0) return l10n.onboardingTapBox;
@@ -52,12 +54,19 @@ class OnboardingView extends StatelessWidget {
       return const SizedBox.shrink(key: ValueKey('foot-0'));
     }
     if (step == 1) {
-      return MButton(
+      return Column(
         key: const ValueKey('foot-1'),
-        label: l10n.onboardingFeedMe,
-        icon: Icons.restaurant_rounded,
-        expanded: false,
-        onPressed: onFeed,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MButton(
+            label: l10n.onboardingFeedMe,
+            icon: Icons.restaurant_rounded,
+            expanded: false,
+            onPressed: onFeed,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton(onPressed: onSkipUpload, child: Text(l10n.onboardingSkip)),
+        ],
       );
     }
     final name = fileName;

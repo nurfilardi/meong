@@ -90,3 +90,6 @@ onboarding dihapus.
 Build 21: pilihan file saat membuat album memakai daftar file akun catbox
 yang sedang login (bukan riwayat lokal campuran), jadi tidak ada file akun
 lain yang ikut tampil.
+
+Build 22: impor album dari URL langsung pindah ke tab beranda; tahap upload
+file onboarding bisa dilewati lewat tombol Lewati.

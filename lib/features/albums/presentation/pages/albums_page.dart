@@ -29,6 +29,7 @@ class AlbumsPage extends ConsumerWidget {
     try {
       await ref.read(albumsActionsProvider).importUrl(url);
       ref.invalidate(albumsProvider);
+      ref.read(homeTabProvider.notifier).select(0);
       messenger.showSnackBar(SnackBar(content: Text(l10n.albumImported)));
     } on Failure catch (failure) {
       messenger.showSnackBar(

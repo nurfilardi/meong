@@ -163,6 +163,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
           ref.read(localeProvider.notifier).setLocale(code),
       onOpenMascot: _openMascot,
       onFeed: () => unawaited(_feed()),
+      onSkipUpload: _finish,
     );
   }
 }

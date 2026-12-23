@@ -117,6 +117,20 @@ final onboardingSeenProvider = NotifierProvider<OnboardingSeenNotifier, bool>(
   OnboardingSeenNotifier.new,
 );
 
+/// Indeks tab utama (0 File/beranda, 1 Album, 2 Setting).
+final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(
+  HomeTabNotifier.new,
+);
+
+class HomeTabNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void select(int index) {
+    state = index;
+  }
+}
+
 /// Bahasa aplikasi; null mengikuti bahasa perangkat.
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
   LocaleNotifier.new,
