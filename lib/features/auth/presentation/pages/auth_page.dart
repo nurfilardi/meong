@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/reveal.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/auth/presentation/widgets/auth_field.dart';
@@ -394,7 +395,22 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  form,
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.04),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: KeyedSubtree(key: ValueKey(_mode), child: form),
+                  ),
                 ],
               ),
             ),

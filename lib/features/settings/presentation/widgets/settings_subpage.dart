@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/design_system/components/reveal.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 
@@ -45,7 +46,7 @@ class SettingsSubpage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            child,
+            Reveal(child: child),
           ],
         ),
       ),

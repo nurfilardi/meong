@@ -67,3 +67,6 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Nama aset APK menyertakan build number (`Meong-v1.1.0-b<N>.apk`) | Menghindari unduhan lama/cache dengan URL yang sama sehingga update benar-benar terpasang. |
 | 2026-12-22 | Splash dan maskot auth memakai Lottie; maskot menutup mata saat password difokuskan | Animasi penuh memakai aset Lottie lokal; fokus password mengganti animasi ke pose menutup mata. |
 | 2026-12-22 | Tinggi CaptchaBox hanya membesar jika iframe challenge reCAPTCHA terlihat | Mencegah card putih panjang ketika iframe tersembunyi terdeteksi. |
+| 2026-12-22 | `AnimatedContainer` CaptchaBox tanpa `clipBehavior` | `clipBehavior` tanpa `decoration` memicu assert/crash sehingga WebView captcha tidak pernah tampil. |
+| 2026-12-22 | Popup challenge reCAPTCHA ditampilkan lewat inline visibility + z-index | `body *{visibility:hidden}` ikut menyembunyikan bframe; sekarang container challenge dibuka saat Google menampilkannya. |
+| 2026-12-22 | Animasi Lottie diperbaiki (easing, urutan shapes, posisi flap) dan `Reveal` dipakai di grid, setting, auth | Mata kucing terlihat; tampilan tidak hanya maskot yang dianimasikan. |

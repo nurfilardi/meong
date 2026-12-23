@@ -66,3 +66,8 @@ Build 16: APK rilis diberi nama unik per build; splash dan maskot auth
 memakai Lottie (kucing keluar-masuk kerdus + pose menutup mata saat fokus
 password); CaptchaBox kembali ke metode awal halaman resmi dengan deteksi
 challenge saja.
+
+Build 17: perbaiki crash CaptchaBox (clipBehavior tanpa decoration), tampilkan
+popup challenge dengan benar, perbaiki animasi Lottie (easing/urutan shapes/
+bunga api kerdus), dan tambah animasi Reveal di halaman utama, setting, auth,
+dan ikon navigasi.

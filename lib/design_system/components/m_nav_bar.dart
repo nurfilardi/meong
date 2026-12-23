@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/design_system/tokens/colors.dart';
+import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
@@ -93,10 +94,15 @@ class _NavItem extends StatelessWidget {
           child: SizedBox(
             width: 52,
             height: 48,
-            child: Icon(
-              icon,
-              size: 24,
-              color: selected ? palette.ink : palette.mute,
+            child: AnimatedScale(
+              scale: selected ? 1.15 : 1,
+              duration: AppMotion.fast,
+              curve: AppMotion.standard,
+              child: Icon(
+                icon,
+                size: 24,
+                color: selected ? palette.ink : palette.mute,
+              ),
             ),
           ),
         ),

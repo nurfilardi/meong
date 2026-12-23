@@ -8,6 +8,7 @@ import 'package:meong/core/utils/formatters.dart';
 import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/components/file_tile.dart';
 import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/reveal.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/files/presentation/widgets/file_detail_sheet.dart';
@@ -92,7 +93,9 @@ class FilesPage extends ConsumerWidget {
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final file = items[index];
-                        return FileTile(
+                        return Reveal(
+                          delay: Duration(milliseconds: (index.clamp(0, 8).toInt() * 45)),
+                          child: FileTile(
                           url: file.url,
                           name: file.name,
                           sizeLabel: file.sizeBytes > 0
@@ -100,7 +103,8 @@ class FilesPage extends ConsumerWidget {
                               : l10n.sizeUnknown,
                           kind: file.category.visualKind,
                           extension: file.extension,
-                          onTap: () => showFileDetailSheet(context, file),
+                            onTap: () => showFileDetailSheet(context, file),
+                          ),
                         );
                       },
                     ),

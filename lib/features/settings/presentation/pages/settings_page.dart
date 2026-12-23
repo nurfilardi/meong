@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/design_system/components/reveal.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/settings/presentation/pages/about_settings_page.dart';
 import 'package:meong/features/settings/presentation/pages/account_settings_page.dart';
@@ -34,32 +35,43 @@ class SettingsPage extends StatelessWidget {
             style: Theme.of(context).textTheme.displayLarge,
           ),
           const SizedBox(height: AppSpacing.xl),
-          SettingsCategoryTile(
-            icon: Icons.person_rounded,
-            title: l10n.settingsAccountTitle,
-            subtitle: l10n.settingsAccountSubtitle,
-            onTap: () => _open(context, const AccountSettingsPage()),
+          Reveal(
+            child: SettingsCategoryTile(
+              icon: Icons.person_rounded,
+              title: l10n.settingsAccountTitle,
+              subtitle: l10n.settingsAccountSubtitle,
+              onTap: () => _open(context, const AccountSettingsPage()),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SettingsCategoryTile(
-            icon: Icons.palette_outlined,
-            title: l10n.settingsAppearance,
-            subtitle: l10n.settingsAppearanceSubtitle,
-            onTap: () => _open(context, const AppearanceSettingsPage()),
+          Reveal(
+            delay: const Duration(milliseconds: 60),
+            child: SettingsCategoryTile(
+              icon: Icons.palette_outlined,
+              title: l10n.settingsAppearance,
+              subtitle: l10n.settingsAppearanceSubtitle,
+              onTap: () => _open(context, const AppearanceSettingsPage()),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SettingsCategoryTile(
-            icon: Icons.backup_outlined,
-            title: l10n.settingsBackupTitle,
-            subtitle: l10n.settingsBackupSubtitle,
-            onTap: () => _open(context, const BackupSettingsPage()),
+          Reveal(
+            delay: const Duration(milliseconds: 120),
+            child: SettingsCategoryTile(
+              icon: Icons.backup_outlined,
+              title: l10n.settingsBackupTitle,
+              subtitle: l10n.settingsBackupSubtitle,
+              onTap: () => _open(context, const BackupSettingsPage()),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SettingsCategoryTile(
-            icon: Icons.info_outline_rounded,
-            title: l10n.aboutTitle,
-            subtitle: l10n.aboutSubtitle,
-            onTap: () => _open(context, const AboutSettingsPage()),
+          Reveal(
+            delay: const Duration(milliseconds: 180),
+            child: SettingsCategoryTile(
+              icon: Icons.info_outline_rounded,
+              title: l10n.aboutTitle,
+              subtitle: l10n.aboutSubtitle,
+              onTap: () => _open(context, const AboutSettingsPage()),
+            ),
           ),
         ],
       ),
