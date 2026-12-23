@@ -93,3 +93,6 @@ lain yang ikut tampil.
 
 Build 22: impor album dari URL langsung pindah ke tab beranda; tahap upload
 file onboarding bisa dilewati lewat tombol Lewati.
+
+Build 23: album diberi kolom owner per username akun catbox; migrasi schema
+v2 menambah kolom; daftar album hanya menampilkan milik akun yang login.

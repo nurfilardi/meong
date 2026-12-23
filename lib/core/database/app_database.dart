@@ -19,6 +19,9 @@ class FileRecords extends Table {
 @DataClassName('AlbumRow')
 class Albums extends Table {
   IntColumn get id => integer().autoIncrement()();
+
+  /// Username catbox pemilik album (huruf kecil).
+  TextColumn get owner => text().withDefault(const Constant(''))();
   TextColumn get title => text()();
   TextColumn get description => text().withDefault(const Constant(''))();
   TextColumn get url => text().nullable()();
@@ -31,10 +34,12 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration => createMigrationStrategy();
+  MigrationStrategy get migration => createMigrationStrategy(
+    (migrator) => migrator.addColumn(albums, albums.owner),
+  );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

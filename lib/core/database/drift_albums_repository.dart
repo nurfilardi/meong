@@ -5,13 +5,16 @@ import 'package:meong/core/database/app_database.dart';
 
 /// Implementasi riwayat album dengan drift.
 class DriftAlbumsRepository implements AlbumsRepository {
-  DriftAlbumsRepository(this._db);
+  DriftAlbumsRepository(this._db, String owner)
+    : _owner = owner.trim().toLowerCase();
 
   final AppDatabase _db;
+  final String _owner;
 
   @override
   Stream<List<Album>> watchAll() {
     final query = _db.select(_db.albums)
+      ..where((row) => row.owner.equals(_owner))
       ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]);
     return query.watch().map(
       (rows) => rows.map(_toAlbum).toList(growable: false),
@@ -24,6 +27,7 @@ class DriftAlbumsRepository implements AlbumsRepository {
         .into(_db.albums)
         .insert(
           AlbumsCompanion.insert(
+            owner: Value(_owner),
             title: album.title,
             description: Value(album.description),
             url: Value(album.url),
@@ -43,7 +47,9 @@ class DriftAlbumsRepository implements AlbumsRepository {
 
   @override
   Future<void> remove(int id) async {
-    await (_db.delete(_db.albums)..where((row) => row.id.equals(id))).go();
+    await (_db.delete(_db.albums)
+          ..where((row) => row.id.equals(id) & row.owner.equals(_owner)))
+        .go();
   }
 
   Album _toAlbum(AlbumRow row) {

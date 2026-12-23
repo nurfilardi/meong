@@ -81,3 +81,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Form buat album membaca `accountFilesProvider` milik akun login | `albumFilesProvider` lokal berisi riwayat semua akun; dihapus agar file antar akun tidak tercampur. |
 | 2026-12-22 | Impor album dari URL langsung memilih tab File (beranda) setelah berhasil | Tab aktif dikelola `homeTabProvider` sehingga navigasi antar fitur konsisten. |
 | 2026-12-22 | Tahap beri makan/upload file di onboarding punya tombol Lewati | Animasi sambutan tetap interaktif, tetapi pengguna tidak wajib mengupload file saat onboarding. |
+| 2026-12-22 | Album disimpan per pemilik (username catbox) dengan migrasi schema v2 | Album dari akun lama tidak tercampur; album lama tanpa owner tidak ditampilkan dan bisa diimpor ulang. |

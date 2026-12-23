@@ -50,7 +50,8 @@ final filesRepositoryProvider = Provider<FilesRepository>((ref) {
 });
 
 final albumsRepositoryProvider = Provider<AlbumsRepository>((ref) {
-  return DriftAlbumsRepository(ref.watch(appDatabaseProvider));
+  final owner = ref.watch(authSessionProvider).value?.username ?? '';
+  return DriftAlbumsRepository(ref.watch(appDatabaseProvider), owner);
 });
 
 final secureStorageProvider = Provider<SecureStorage>((ref) {
