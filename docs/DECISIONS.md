@@ -78,3 +78,4 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Onboarding kembali sekali tampil dan memakai `UploadSheet` yang sama untuk beri makan | File yang dipilih benar-benar diupload ke akun lewat `UploadRepository`, lalu hasilnya dianimasikan dimakan maskot. |
 | 2026-12-22 | Bahasa aplikasi (ID/EN) disimpan di preferensi dan bisa dipilih di onboarding + Setting | `localeProvider` mengatur `MaterialApp.locale`; bootstrap membaca preferensi bahasa. |
 | 2026-12-22 | Dialog input URL dipakai bersama oleh upload URL dan impor album | Menghindari dua sistem input URL yang berbeda. |
+| 2026-12-22 | Form buat album membaca `accountFilesProvider` milik akun login | `albumFilesProvider` lokal berisi riwayat semua akun; dihapus agar file antar akun tidak tercampur. |

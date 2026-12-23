@@ -73,10 +73,7 @@ Future<void> _pump(
       overrides: [
         albumsActionsProvider.overrideWithValue(actions),
         albumsProvider.overrideWith((ref) => Stream.value(albums)),
-        albumFilesProvider.overrideWith(
-          (ref) => Stream<List<StoredFile>>.value([_file()]),
-        ),
-        accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
+        accountFilesProvider.overrideWith((ref) async => [_file()]),
         userhashProvider.overrideWith(
           (ref) async => hasUserhash ? 'hash' : null,
         ),

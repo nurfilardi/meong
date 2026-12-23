@@ -48,7 +48,7 @@ class _CreateAlbumSheetState extends ConsumerState<CreateAlbumSheet> {
       setState(() => _error = l10n.albumTitleRequired);
       return;
     }
-    final files = (ref.read(albumFilesProvider).value ?? const <StoredFile>[])
+    final files = (ref.read(accountFilesProvider).value ?? const <StoredFile>[])
         .where((file) => _selected.contains(file.url))
         .toList(growable: false);
     if (files.isEmpty) {
@@ -93,7 +93,7 @@ class _CreateAlbumSheetState extends ConsumerState<CreateAlbumSheet> {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final userhash = ref.watch(userhashProvider);
-    final filesAsync = ref.watch(albumFilesProvider);
+    final filesAsync = ref.watch(accountFilesProvider);
     final files = filesAsync.value ?? const <StoredFile>[];
 
     return SingleChildScrollView(

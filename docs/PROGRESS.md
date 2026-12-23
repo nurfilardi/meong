@@ -86,3 +86,7 @@ makan memakai UploadSheet + UploadRepository yang sama dan benar-benar
 mengupload file ke akun; pilihan bahasa ID/EN di onboarding dan Setting;
 input URL upload/album memakai dialog bersama; kode sheet/picker khusus
 onboarding dihapus.
+
+Build 21: pilihan file saat membuat album memakai daftar file akun catbox
+yang sedang login (bukan riwayat lokal campuran), jadi tidak ada file akun
+lain yang ikut tampil.
