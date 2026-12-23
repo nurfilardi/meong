@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:meong/core/config/constants.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Menampilkan widget reCAPTCHA catbox.moe saja lewat halaman HTML minimal.
+/// Menampilkan widget reCAPTCHA catbox.moe saja di dalam WebView.
 class CaptchaBox extends StatefulWidget {
   const CaptchaBox({super.key, required this.onToken});
 
@@ -15,82 +16,74 @@ class CaptchaBox extends StatefulWidget {
 }
 
 class _CaptchaBoxState extends State<CaptchaBox> {
-  static const _siteKey = '6LehIwUTAAAAADa6wPZOdkt3YKRCXX4BlvfDaHVo';
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
-
   late final WebViewController _controller;
   double _height = 96;
+  Timer? _fallbackTimer;
 
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController();
-    unawaited(_setup());
+    _controller =
+        WebViewController()
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setBackgroundColor(Colors.transparent)
+          ..addJavaScriptChannel(
+            'MeongCaptcha',
+            onMessageReceived: (message) => widget.onToken(message.message),
+          )
+          ..addJavaScriptChannel(
+            'MeongCaptchaState',
+            onMessageReceived: (message) {
+              if (!mounted) return;
+              final expanded = message.message == 'expanded';
+              final next = expanded ? 420.0 : 96.0;
+              if (next != _height) setState(() => _height = next);
+            },
+          )
+          ..setNavigationDelegate(
+            NavigationDelegate(onPageFinished: (_) => unawaited(_inject())),
+          )
+          ..loadRequest(Uri.parse(AppConstants.registerUrl));
+    _fallbackTimer = Timer(const Duration(seconds: 2), _inject);
   }
 
-  Future<void> _setup() async {
+  Future<void> _inject() async {
+    if (!mounted) return;
+    final background = context.palette.bg.toARGB32().toRadixString(16);
+    final hex = background.padLeft(8, '0').substring(2);
     try {
-      await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await _controller.setUserAgent(_userAgent);
-      await _controller.setBackgroundColor(Colors.transparent);
-      await _controller.addJavaScriptChannel(
-        'MeongCaptcha',
-        onMessageReceived: (message) => widget.onToken(message.message),
-      );
-      await _controller.addJavaScriptChannel(
-        'MeongCaptchaState',
-        onMessageReceived: (message) {
-          if (!mounted) return;
-          final expanded = message.message == 'expanded';
-          final next = expanded ? 420.0 : 96.0;
-          if (next != _height) setState(() => _height = next);
-        },
-      );
-      await _controller.loadHtmlString(_html(), baseUrl: 'https://catbox.moe/user/register.php');
+      await _controller.runJavaScript('''
+(function(){
+  if (!document.head || document.getElementById('meong-captcha-style')) return;
+  var style=document.createElement('style');
+  style.id='meong-captcha-style';
+  style.textContent="html,body{background:#$hex!important;margin:0!important;padding:0!important;overflow:hidden!important;height:100%!important;}body *{visibility:hidden!important;}.g-recaptcha,.g-recaptcha *{visibility:visible!important;}.g-recaptcha{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:2147483647!important;background:#$hex!important;padding:6px!important;}";
+  document.head.appendChild(style);
+  var last='';
+  var lastMode='';
+  if (window.__meongCaptchaTimer) clearInterval(window.__meongCaptchaTimer);
+  window.__meongCaptchaTimer=setInterval(function(){
+    try {
+      var t=(window.grecaptcha && grecaptcha.getResponse && grecaptcha.getResponse()) || (document.querySelector('#g-recaptcha-response')||{}).value || '';
+      if (t !== last) { last=t; MeongCaptcha.postMessage(t || ''); }
+      var c=document.querySelector('iframe[title^="recaptcha challenge"]');
+      var r=c ? c.getBoundingClientRect() : null;
+      var expanded=r && r.width>20 && r.height>120;
+      var mode=expanded ? 'expanded' : 'compact';
+      if (mode !== lastMode) { lastMode=mode; MeongCaptchaState.postMessage(mode); }
+    } catch(e) {}
+  },400);
+})();
+''');
     } catch (_) {
-      // WebView gagal disiapkan; biarkan UI tetap ringkas.
+      // Halaman belum siap; fallback timer akan mencoba lagi.
     }
   }
 
-  String _html() {
-    final palette = context.palette;
-    final bg = palette.bg.toARGB32().toRadixString(16).padLeft(8, '0').substring(2);
-    return '''
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<style>
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#$bg;display:flex;align-items:center;justify-content:center;}
-.g-recaptcha{transform:scale(0.94);transform-origin:center;}
-</style>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
-</head>
-<body>
-<div class="g-recaptcha" data-sitekey="$_siteKey" data-callback="meongToken" data-expired-callback="meongExpired"></div>
-<script>
-function meongToken(t){ try { MeongCaptcha.postMessage(t || ''); } catch(e) {} }
-function meongExpired(){ try { MeongCaptcha.postMessage(''); } catch(e) {} }
-var last='';
-var lastMode='';
-setInterval(function(){
-  try {
-    var t=(window.grecaptcha && grecaptcha.getResponse && grecaptcha.getResponse()) || (document.querySelector('#g-recaptcha-response')||{}).value || '';
-    if (t !== last) { last=t; MeongCaptcha.postMessage(t || ''); }
-    var c=document.querySelector('iframe[title^="recaptcha challenge"]');
-    var r=c ? c.getBoundingClientRect() : null;
-    var visible=r && r.width>20 && r.height>120;
-    var mode=visible ? 'expanded' : 'compact';
-    if (mode !== lastMode) { lastMode=mode; MeongCaptchaState.postMessage(mode); }
-  } catch(e) {}
-},350);
-</script>
-</body>
-</html>
-''';
+  @override
+  void dispose() {
+    _fallbackTimer?.cancel();
+    super.dispose();
   }
 
   @override

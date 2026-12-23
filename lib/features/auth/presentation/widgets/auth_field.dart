@@ -14,6 +14,7 @@ class AuthField extends StatelessWidget {
     this.textInputAction = TextInputAction.next,
     this.autofillHints,
     this.onSubmitted,
+    this.focusNode,
   });
 
   final String label;
@@ -23,6 +24,7 @@ class AuthField extends StatelessWidget {
   final TextInputAction textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,7 @@ class AuthField extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         TextField(
           controller: controller,
+          focusNode: focusNode,
           obscureText: obscure,
           autocorrect: false,
           enableSuggestions: !obscure,

@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/core/error/failure.dart';
-import 'package:meong/design_system/components/cat_box.dart';
 import 'package:meong/design_system/components/m_button.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/auth/presentation/widgets/auth_field.dart';
+import 'package:lottie/lottie.dart';
 import 'package:meong/features/auth/presentation/widgets/captcha_box.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -24,6 +24,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _email = TextEditingController();
+  final _passwordFocus = FocusNode();
 
   _AuthMode _mode = _AuthMode.login;
   bool _busy = false;
@@ -33,7 +34,19 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   int _captchaKey = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _passwordFocus.addListener(_onPasswordFocus);
+  }
+
+  void _onPasswordFocus() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _passwordFocus.removeListener(_onPasswordFocus);
+    _passwordFocus.dispose();
     _username.dispose();
     _password.dispose();
     _email.dispose();
@@ -217,6 +230,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         AuthField(
           label: l10n.authPassword,
           controller: _password,
+          focusNode: _passwordFocus,
           obscure: true,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.password],
@@ -287,6 +301,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         AuthField(
           label: l10n.authPassword,
           controller: _password,
+          focusNode: _passwordFocus,
           obscure: true,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.newPassword],
@@ -348,9 +363,18 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     child: SizedBox(
                       height: 170,
                       child: FittedBox(
-                        child: CatBox(
-                          opened: true,
-                          eyeOffset: Offset.zero,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Lottie.asset(
+                            _passwordFocus.hasFocus
+                                ? 'assets/animations/cat_cover.json'
+                                : 'assets/animations/cat_box.json',
+                            key: ValueKey(_passwordFocus.hasFocus),
+                            width: 260,
+                            height: 240,
+                            repeat: true,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ),

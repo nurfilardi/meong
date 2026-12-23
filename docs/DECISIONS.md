@@ -64,3 +64,6 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | CaptchaBox memakai User-Agent Chrome Android asli dan menjaga ancestor `.g-recaptcha` tetap visible | WebView default (`; wv`) sering ditolak/blank oleh Google; setup berurutan mencegah race sebelum load. |
 | 2026-12-22 | CaptchaBox kembali ke pendekatan awal (WebView cascade + CSS visibility, tanpa memindahkan DOM/UA) | Pendekatan awal terbukti menampilkan reCAPTCHA; perbaikan fokus pada posisi tengah tanpa scale. |
 | 2026-12-22 | CaptchaBox memakai HTML minimal reCAPTCHA via loadHtmlString(baseUrl catbox.moe) | Menghilangkan kebutuhan CSS hack/scrape halaman register; hanya widget captcha yang dirender dan layout terkontrol. |
+| 2026-12-22 | Nama aset APK menyertakan build number (`Meong-v1.1.0-b<N>.apk`) | Menghindari unduhan lama/cache dengan URL yang sama sehingga update benar-benar terpasang. |
+| 2026-12-22 | Splash dan maskot auth memakai Lottie; maskot menutup mata saat password difokuskan | Animasi penuh memakai aset Lottie lokal; fokus password mengganti animasi ke pose menutup mata. |
+| 2026-12-22 | Tinggi CaptchaBox hanya membesar jika iframe challenge reCAPTCHA terlihat | Mencegah card putih panjang ketika iframe tersembunyi terdeteksi. |

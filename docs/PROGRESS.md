@@ -61,3 +61,8 @@ Build 14: kembali ke cara awal CaptchaBox (cascade WebView + CSS visibility)
 Build 15: CaptchaBox memuat HTML minimal reCAPTCHA langsung (loadHtmlString
 baseUrl catbox.moe), tanpa scrape/hide halaman register; tinggi ringkas
 kembali 96px sehingga tombol form tidak tertutup.
+
+Build 16: APK rilis diberi nama unik per build; splash dan maskot auth
+memakai Lottie (kucing keluar-masuk kerdus + pose menutup mata saat fokus
+password); CaptchaBox kembali ke metode awal halaman resmi dengan deteksi
+challenge saja.
