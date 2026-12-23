@@ -7,8 +7,4 @@ abstract interface class FilesRepository {
   Future<StoredFile> add(StoredFile file);
 
   Future<void> remove(int id);
-
-  Future<String> exportJson();
-
-  Future<int> importJson(String source);
 }

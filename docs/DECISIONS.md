@@ -86,3 +86,6 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Fitur impor album dihapus beserta client/domain/UI/terjemahannya | Menghilangkan kode yang tidak dipakai dan menyederhanakan alur album berbasis API. |
 | 2026-12-22 | Status onboarding disimpan per username akun (`settings_onboarding_seen_<username>`) | Setiap akun catbox memiliki status sambutan sendiri. |
 | 2026-12-22 | Foreground adaptive icon dirender pada 108/162/216/324/432 px | Ukuran sesuai standar densitas Android agar ikon tidak buram. |
+| 2026-12-22 | Hapus file menerima respons `Files successfully deleted.` / `ok`; hapus album menerima 200 kosong | Menyesuaikan respons API catbox yang sebenarnya; sebelumnya sukses dianggap gagal. |
+| 2026-12-22 | Dialog hapus file dan album disamakan (`MConfirmDialog`, judul/body pola sama) | Konsistensi UX penghapusan. |
+| 2026-12-22 | Fitur backup JSON dihapus seluruhnya | Data riwayat memang hanya lokal; menghindari fitur yang menyesatkan. |

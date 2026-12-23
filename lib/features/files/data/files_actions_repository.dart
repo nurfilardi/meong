@@ -22,11 +22,6 @@ class FilesActionsRepository implements FilesActions {
   final FileDownloader _downloader;
 
   @override
-  Future<bool> canDeleteRemote() async {
-    return await _readUserhash() != null;
-  }
-
-  @override
   Future<DeleteOutcome> delete(StoredFile file) async {
     final userhash = await _readUserhash();
     if (userhash != null) {

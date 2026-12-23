@@ -111,24 +111,10 @@ class _FileDetailSheetState extends ConsumerState<FileDetailSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(filesActionsProvider);
 
-    final bool remote;
-    try {
-      remote = await actions.canDeleteRemote();
-    } on Failure catch (failure) {
-      if (!mounted) return;
-      setState(() => _error = failure.message(l10n));
-      return;
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _error = l10n.errorUnknown);
-      return;
-    }
-    if (!mounted) return;
-
     final confirmed = await showMConfirmDialog(
       context,
-      title: remote ? l10n.detailDeleteTitle : l10n.detailDeleteLocalTitle,
-      body: remote ? l10n.detailDeleteBody : l10n.detailDeleteLocalBody,
+      title: l10n.detailDeleteTitle,
+      body: l10n.detailDeleteBody,
       confirmLabel: l10n.detailDelete,
       cancelLabel: l10n.uploadCancel,
     );

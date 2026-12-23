@@ -48,15 +48,7 @@ class _FakeSfx extends SfxPlayer {
 }
 
 class _FakeSettingsActions implements SettingsActions {
-  bool exportResult = true;
-  int? importResult = 2;
   final opened = <String>[];
-
-  @override
-  Future<bool> exportBackup() async => exportResult;
-
-  @override
-  Future<int?> importBackup() async => importResult;
 
   @override
   Future<bool> openLink(String url) async {
@@ -107,7 +99,7 @@ Future<void> _back(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('kategori setting: tampilan, cadangan, dan tentang', (
+  testWidgets('kategori setting: tampilan dan tentang', (
     tester,
   ) async {
     final prefs = _FakePrefs();
@@ -118,7 +110,6 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Catbox account'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
-    expect(find.text('Backup'), findsOneWidget);
     expect(find.text('About app'), findsOneWidget);
 
     await tester.tap(find.text('Appearance'));
@@ -135,21 +126,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(sfx.changes, [true]);
     expect(prefs.mutedValue, isTrue);
-    await _back(tester);
-
-    await tester.tap(find.text('Backup'));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Export JSON'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backup saved.'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Import JSON'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 files imported.'), findsOneWidget);
     await _back(tester);
 
     await tester.tap(find.text('About app'));

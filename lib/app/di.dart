@@ -196,7 +196,7 @@ final albumsActionsProvider = Provider<AlbumsActions>((ref) {
 });
 
 final settingsActionsProvider = Provider<SettingsActions>((ref) {
-  return SettingsActionsRepository(ref.watch(filesRepositoryProvider));
+  return SettingsActionsRepository();
 });
 
 final appInfoProvider = FutureProvider<AppInfo>((ref) async {

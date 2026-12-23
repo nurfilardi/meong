@@ -4,7 +4,6 @@ import 'package:meong/design_system/tokens/spacing.dart';
 import 'package:meong/features/settings/presentation/pages/about_settings_page.dart';
 import 'package:meong/features/settings/presentation/pages/account_settings_page.dart';
 import 'package:meong/features/settings/presentation/pages/appearance_settings_page.dart';
-import 'package:meong/features/settings/presentation/pages/backup_settings_page.dart';
 import 'package:meong/features/settings/presentation/widgets/settings_category_tile.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -56,16 +55,6 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Reveal(
             delay: const Duration(milliseconds: 120),
-            child: SettingsCategoryTile(
-              icon: Icons.backup_outlined,
-              title: l10n.settingsBackupTitle,
-              subtitle: l10n.settingsBackupSubtitle,
-              onTap: () => _open(context, const BackupSettingsPage()),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Reveal(
-            delay: const Duration(milliseconds: 180),
             child: SettingsCategoryTile(
               icon: Icons.info_outline_rounded,
               title: l10n.aboutTitle,

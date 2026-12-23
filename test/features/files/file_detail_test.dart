@@ -35,9 +35,6 @@ class _FakeFilesActions implements FilesActions {
   int deleteCalls = 0;
 
   @override
-  Future<bool> canDeleteRemote() async => remote;
-
-  @override
   Future<bool> download(StoredFile file) async => true;
 
   @override
@@ -123,7 +120,7 @@ void main() {
     await _openDetail(tester);
 
     await _tapDelete(tester);
-    expect(find.text('Delete file?'), findsOneWidget);
+    expect(find.text('Delete file from catbox.moe?'), findsOneWidget);
 
     await tester.tap(find.byKey(mConfirmCancelKey));
     await tester.pumpAndSettle();
@@ -154,7 +151,7 @@ void main() {
     await _openDetail(tester);
 
     await _tapDelete(tester);
-    expect(find.text('Remove from device?'), findsOneWidget);
+    expect(find.text('Delete file from catbox.moe?'), findsOneWidget);
 
     await tester.tap(find.byKey(mConfirmAcceptKey));
     await tester.pumpAndSettle();

@@ -101,3 +101,7 @@ Build 24: hapus album memakai API deletealbum (short dari URL album) lalu
 menghapus catatan lokal; fitur impor album dan client album dihapus; onboarding
 disimpan per akun catbox; ikon adaptive foreground dirender di ukuran densitas
 standar (108-432px).
+
+Build 25: perbaiki hapus file (respons "Files successfully deleted.") dan
+hapus album (respons kosong 200); dialog konfirmasi hapus file/album disamakan;
+fitur backup JSON beserta kode/file/terjemahannya dihapus.

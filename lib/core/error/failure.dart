@@ -21,7 +21,6 @@ enum FailureCode {
   emailNotFound,
   sessionExpired,
   registerFailed,
-  invalidBackup,
   storage,
   unknown,
 }
@@ -53,7 +52,6 @@ class Failure implements Exception {
     FailureCode.emailNotFound => l10n.errorEmailNotFound,
     FailureCode.sessionExpired => l10n.errorSessionExpired,
     FailureCode.registerFailed => l10n.errorRegisterFailed,
-    FailureCode.invalidBackup => l10n.errorInvalidBackup,
     FailureCode.storage => l10n.errorStorage,
     FailureCode.unknown => l10n.errorUnknown,
   };

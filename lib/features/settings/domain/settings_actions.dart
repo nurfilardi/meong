@@ -1,11 +1,5 @@
-/// Aksi pengaturan: userhash, cadangan JSON, dan tautan.
+/// Aksi pengaturan: membuka tautan eksternal.
 abstract interface class SettingsActions {
-  /// Mengembalikan true jika file cadangan tersimpan, false jika dibatalkan.
-  Future<bool> exportBackup();
-
-  /// Mengembalikan jumlah file yang diimpor, atau null jika dibatalkan.
-  Future<int?> importBackup();
-
   /// Membuka tautan eksternal; false jika gagal.
   Future<bool> openLink(String url);
 }

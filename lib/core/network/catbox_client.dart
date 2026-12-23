@@ -69,7 +69,8 @@ class CatboxClient {
     form.fields.add(MapEntry('files', fileNames.join(' ')));
 
     final body = await _post(form, fallback: FailureCode.deleteFailed);
-    if (body.toLowerCase() != 'ok') {
+    final lower = body.toLowerCase();
+    if (lower != 'ok' && !lower.contains('successfully deleted')) {
       throw Failure(_bodyFailure(body, FailureCode.deleteFailed));
     }
   }
@@ -90,9 +91,14 @@ class CatboxClient {
     form.fields.add(MapEntry('userhash', userhash.trim()));
     form.fields.add(MapEntry('short', short.trim()));
 
-    final body = await _post(form, fallback: FailureCode.albumFailed);
-    if (body.toLowerCase() != 'ok') {
-      throw Failure(_bodyFailure(body, FailureCode.albumFailed));
+    try {
+      await _dio.post<String>(
+        AppConstants.apiUrl,
+        data: form,
+        options: Options(responseType: ResponseType.plain),
+      );
+    } on DioException catch (error) {
+      throw _dioFailure(error, FailureCode.albumFailed);
     }
   }
 
@@ -158,6 +164,9 @@ class CatboxClient {
     }
     if (text.contains('not allowed') || text.contains('filetype')) {
       return FailureCode.fileTypeNotAllowed;
+    }
+    if (text.contains("didn't belong") || text.contains('not belong')) {
+      return FailureCode.deleteFailed;
     }
     if (text.contains('userhash') ||
         text.contains('hash') ||
