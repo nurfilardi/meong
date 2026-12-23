@@ -27,6 +27,7 @@ import 'package:meong/features/albums/data/albums_actions_repository.dart';
 import 'package:meong/features/albums/domain/albums_actions.dart';
 import 'package:meong/features/files/data/files_actions_repository.dart';
 import 'package:meong/features/files/domain/files_actions.dart';
+import 'package:meong/features/onboarding/data/onboarding_picker.dart';
 import 'package:meong/features/settings/data/settings_actions_repository.dart';
 import 'package:meong/features/settings/domain/settings_actions.dart';
 import 'package:meong/features/share/data/share_upload_repository_impl.dart';
@@ -113,6 +114,10 @@ final accountFilesProvider = FutureProvider<List<StoredFile>>((ref) async {
 });
 
 /// Menandai sambutan sudah selesai tanpa perlu navigasi manual.
+final onboardingPickerProvider = Provider<OnboardingPicker>((ref) {
+  return OnboardingPicker();
+});
+
 final onboardingSeenProvider = NotifierProvider<OnboardingSeenNotifier, bool>(
   OnboardingSeenNotifier.new,
 );
@@ -121,9 +126,8 @@ class OnboardingSeenNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
-  Future<void> markSeen() async {
+  void markSeen() {
     state = true;
-    await ref.read(appPreferencesProvider).setOnboardingSeen(true);
   }
 }
 

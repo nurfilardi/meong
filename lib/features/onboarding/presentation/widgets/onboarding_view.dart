@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:meong/design_system/components/cat_box.dart';
+import 'package:meong/design_system/components/m_button.dart';
+import 'package:meong/design_system/components/meong_mascot.dart';
 import 'package:meong/design_system/tokens/colors.dart';
 import 'package:meong/design_system/tokens/motion.dart';
 import 'package:meong/design_system/tokens/radius.dart';
@@ -8,7 +9,7 @@ import 'package:meong/features/onboarding/presentation/widgets/confetti_overlay.
 import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
-/// Tampilan sambutan: judul, kotak kucing, input userhash / kartu file, konfeti.
+/// Tampilan sambutan: judul, maskot Meong, beri makan, konfeti.
 class OnboardingView extends StatelessWidget {
   const OnboardingView({
     super.key,
@@ -16,48 +17,54 @@ class OnboardingView extends StatelessWidget {
     required this.fileKey,
     required this.title,
     required this.step,
-    required this.opened,
     required this.eating,
-    required this.eyeOffset,
+    required this.fileName,
     required this.dragOffset,
     required this.confetti,
-    required this.onOpenBox,
-    required this.onTrackEyes,
-    required this.onEat,
-    required this.onPanUpdate,
-    required this.onPanEnd,
+    required this.onOpenMascot,
+    required this.onFeed,
   });
 
   final GlobalKey boxKey;
   final GlobalKey fileKey;
   final String title;
   final int step;
-  final bool opened;
   final bool eating;
-  final Offset eyeOffset;
+  final String? fileName;
   final Offset dragOffset;
   final Animation<double> confetti;
-  final VoidCallback onOpenBox;
-  final void Function(PointerEvent event) onTrackEyes;
-  final VoidCallback onEat;
-  final GestureDragUpdateCallback onPanUpdate;
-  final GestureDragEndCallback onPanEnd;
+  final VoidCallback onOpenMascot;
+  final VoidCallback onFeed;
 
   String _subtitle(AppLocalizations l10n) {
     if (step == 0) return l10n.onboardingTapBox;
-    return eating ? l10n.onboardingReady : l10n.onboardingDragFile;
+    if (step == 1) return l10n.onboardingFeedMe;
+    return eating ? l10n.onboardingReady : l10n.onboardingFeedMe;
   }
 
   Widget _buildFoot(AppLocalizations l10n) {
-    if (step == 0) return const SizedBox.shrink(key: ValueKey('foot-0'));
+    if (step == 0) {
+      return const SizedBox.shrink(key: ValueKey('foot-0'));
+    }
+    if (step == 1) {
+      return MButton(
+        key: const ValueKey('foot-1'),
+        label: l10n.onboardingFeedMe,
+        icon: Icons.restaurant_rounded,
+        expanded: false,
+        onPressed: onFeed,
+      );
+    }
+    final name = fileName;
+    if (name == null) return const SizedBox.shrink();
     return DragFileCard(
       key: fileKey,
-      label: l10n.onboardingFileName,
+      label: name,
       offset: dragOffset,
       eating: eating,
-      onTap: onEat,
-      onPanUpdate: onPanUpdate,
-      onPanEnd: onPanEnd,
+      onTap: onFeed,
+      onPanUpdate: (_) {},
+      onPanEnd: (_) {},
     );
   }
 
@@ -67,115 +74,105 @@ class OnboardingView extends StatelessWidget {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: onTrackEyes,
-      onPointerMove: onTrackEyes,
-      onPointerHover: onTrackEyes,
-      child: Scaffold(
-        backgroundColor: palette.bg,
-        body: Stack(
-          children: [
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xxl,
-                  0,
-                  AppSpacing.xxl,
-                  AppSpacing.xxl,
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 48),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: textTheme.displayMedium,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _subtitle(l10n),
+    return Scaffold(
+      backgroundColor: palette.bg,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xxl,
+                0,
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 48),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Text(
+                      title,
                       textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: palette.mute,
-                      ),
+                      style: textTheme.displayMedium,
                     ),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: Semantics(
-                            button: !opened,
-                            label: l10n.onboardingTapBox,
-                            child: GestureDetector(
-                              key: boxKey,
-                              behavior: HitTestBehavior.opaque,
-                              onTap: opened ? null : onOpenBox,
-                              child: CatBox(
-                                opened: opened,
-                                eyeOffset: eyeOffset,
-                              ),
-                            ),
-                          ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    _subtitle(l10n),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: palette.mute,
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: Semantics(
+                        button: step == 0,
+                        label: l10n.onboardingTapBox,
+                        child: GestureDetector(
+                          key: boxKey,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: step == 0
+                              ? onOpenMascot
+                              : (step == 1 && !eating ? onFeed : null),
+                          child: MeongMascot(height: 230),
                         ),
                       ),
                     ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 64),
-                      child: Center(
-                        child: AnimatedSwitcher(
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 64),
+                    child: Center(
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.normal,
+                        switchInCurve: AppMotion.standard,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.08),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            ),
+                        child: _buildFoot(l10n),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < 3; i++)
+                        AnimatedContainer(
                           duration: AppMotion.normal,
-                          switchInCurve: AppMotion.standard,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.08),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              ),
-                          child: _buildFoot(l10n),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < 2; i++)
-                          AnimatedContainer(
-                            duration: AppMotion.normal,
-                            curve: AppMotion.standard,
-                            width: i == step ? 22 : 6,
-                            height: 6,
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xxs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: i == step
-                                  ? palette.accent
-                                  : palette.line,
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
-                              ),
+                          curve: AppMotion.standard,
+                          width: i == step ? 22 : 6,
+                          height: 6,
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: i == step
+                                ? palette.accent
+                                : palette.line,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.pill,
                             ),
                           ),
-                      ],
-                    ),
-                  ],
-                ),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            Positioned.fill(child: ConfettiOverlay(animation: confetti)),
-          ],
-        ),
+          ),
+          Positioned.fill(child: ConfettiOverlay(animation: confetti)),
+        ],
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:meong/app/di.dart';
 import 'package:meong/core/audio/sfx_player.dart';
 import 'package:meong/core/utils/greeting.dart';
 import 'package:meong/design_system/tokens/motion.dart';
+import 'package:meong/features/onboarding/presentation/widgets/onboarding_feed_sheet.dart';
 import 'package:meong/features/onboarding/presentation/widgets/onboarding_view.dart';
 import 'package:meong/l10n/generated/app_localizations.dart';
 
@@ -31,11 +32,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
 
   int _step = 0;
   String _title = '';
-  bool _opened = false;
   bool _eating = false;
   bool _started = false;
   bool _finished = false;
-  Offset _eyeOffset = Offset.zero;
+  String? _fileName;
   Offset _dragOffset = Offset.zero;
 
   @override
@@ -80,27 +80,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     });
   }
 
-  void _trackEyes(PointerEvent event) {
-    if (_step != 1) return;
-    final box = _boxKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return;
-    final local = box.globalToLocal(event.position);
-    final next = Offset(
-      ((local.dx - box.size.width / 2) / 30).clamp(-5.0, 5.0),
-      ((local.dy - box.size.height * 0.4) / 30).clamp(-4.0, 4.0),
-    );
-    if ((next - _eyeOffset).distanceSquared < 0.01) return;
-    setState(() => _eyeOffset = next);
-  }
-
-  void _openBox() {
+  void _openMascot() {
     if (_step != 0) return;
     final l10n = AppLocalizations.of(context);
     final sfx = ref.read(sfxPlayerProvider);
-    setState(() {
-      _step = 1;
-      _opened = true;
-    });
+    setState(() => _step = 1);
     unawaited(sfx.play(Sfx.open));
     _popTimer?.cancel();
     _popTimer = Timer(AppMotion.sfxPopDelay, () {
@@ -109,22 +93,22 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     _type(l10n.onboardingMeow);
   }
 
-  void _onPanUpdate(DragUpdateDetails details) {
-    if (_eating) return;
-    setState(() => _dragOffset += details.delta);
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    if (_eating) return;
-    if (_dragOffset.dy < -60 || _dragOffset.distance < 6) {
-      _eat();
-    } else {
-      setState(() => _dragOffset = Offset.zero);
-    }
+  Future<void> _feed() async {
+    if (_eating || _step != 1) return;
+    final name = await showOnboardingFeedSheet(context);
+    if (!mounted || name == null || name.isEmpty) return;
+    setState(() {
+      _fileName = name;
+      _step = 2;
+      _dragOffset = Offset.zero;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _eat();
+    });
   }
 
   void _eat() {
-    if (_step != 1 || _eating) return;
+    if (_eating || _fileName == null) return;
     final l10n = AppLocalizations.of(context);
     final sfx = ref.read(sfxPlayerProvider);
     final box = _boxKey.currentContext?.findRenderObject() as RenderBox?;
@@ -148,19 +132,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     });
     _finishTimer?.cancel();
     _finishTimer = Timer(AppMotion.onboardingFinishDelay, () {
-      if (mounted) unawaited(_finish());
+      if (mounted) _finish();
     });
   }
 
-  Future<void> _finish() async {
+  void _finish() {
     if (_finished) return;
     _finished = true;
     _typingTimer?.cancel();
     _popTimer?.cancel();
     _eatTimer?.cancel();
     _finishTimer?.cancel();
-    await ref.read(onboardingSeenProvider.notifier).markSeen();
-    if (!mounted) return;
+    ref.read(onboardingSeenProvider.notifier).markSeen();
     if (widget.isReplay) Navigator.of(context).maybePop();
   }
 
@@ -171,16 +154,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       fileKey: _fileKey,
       title: _title,
       step: _step,
-      opened: _opened,
       eating: _eating,
-      eyeOffset: _eyeOffset,
+      fileName: _fileName,
       dragOffset: _dragOffset,
       confetti: _confetti,
-      onOpenBox: _openBox,
-      onTrackEyes: _trackEyes,
-      onEat: _eat,
-      onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
+      onOpenMascot: _openMascot,
+      onFeed: () => unawaited(_feed()),
     );
   }
 }

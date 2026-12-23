@@ -16,7 +16,6 @@ Future<void> bootstrap({required AppEnv env}) async {
   final picker = ImagePickerPlatform.instance;
   if (picker is ImagePickerAndroid) picker.useAndroidPhotoPicker = true;
   final preferences = AppPreferences(SecureStorage());
-  final seenOnboarding = await preferences.onboardingSeen();
   final muted = await preferences.muted();
   final themeMode = themeModeFromString(await preferences.themeMode());
 
@@ -29,7 +28,7 @@ Future<void> bootstrap({required AppEnv env}) async {
         themeModeProvider.overrideWith(() => ThemeModeNotifier(themeMode)),
       ],
       child: MeongApp(
-        showOnboarding: !seenOnboarding,
+        showOnboarding: true,
         listenForShares: true,
         showSplash: true,
         requireLogin: true,

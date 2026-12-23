@@ -8,26 +8,6 @@ class AppPreferences {
 
   final SecureStorage _storage;
 
-  Future<bool> onboardingSeen() async {
-    try {
-      return await _storage.readString(AppConstants.keyOnboardingSeen) ==
-          'true';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> setOnboardingSeen(bool value) async {
-    try {
-      await _storage.writeString(
-        AppConstants.keyOnboardingSeen,
-        value.toString(),
-      );
-    } catch (_) {
-      // Preferensi gagal disimpan: aplikasi tetap berjalan.
-    }
-  }
-
   Future<String> catboxUsername() async {
     try {
       return (await _storage.readString(AppConstants.keyCatboxUsername))

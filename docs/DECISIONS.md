@@ -72,3 +72,6 @@ Catatan keputusan kecil yang diambil selama pengerjaan.
 | 2026-12-22 | Animasi Lottie diperbaiki (easing, urutan shapes, posisi flap) dan `Reveal` dipakai di grid, setting, auth | Mata kucing terlihat; tampilan tidak hanya maskot yang dianimasikan. |
 | 2026-12-22 | Captcha memakai tombol verifikasi + popup WebView reCAPTCHA | Menghindari WebView inline yang menyebabkan crash/tinggi card; popup menampilkan reCAPTCHA dan challenge dengan ruang cukup. |
 | 2026-12-22 | Maskot auth memakai `MeongMascot` custom painter dengan paw penutup mata; splash memakai `CatBoxLoop` | Satu gambar maskot konsisten; mata selalu terlihat dan paw beranimasi menutup saat password difokuskan. |
+| 2026-12-22 | Semua maskot memakai `MeongMascot`; paws menutup mata hanya saat password fokus dan berisi teks | Konsisten di splash, login, dan onboarding; tangan belum menutup sebelum huruf pertama diketik. |
+| 2026-12-22 | Onboarding selalu muncul dan alur beri makan membuka sheet pemilih file nyata | File yang dipilih dianimasikan masuk ke maskot, konfeti, lalu aplikasi terbuka; status sambutan tidak lagi disimpan untuk melewati onboarding. |
+| 2026-12-22 | Ikon aplikasi dirender ulang dari SVG dengan `rsvg-convert` | Hasil mipmap lebih tajam dan konsisten dengan maskot kucing dalam kerdus. |

@@ -176,6 +176,6 @@ void main() {
     await tester.tap(find.text('Replay welcome'));
     await tester.pumpAndSettle();
     expect(find.text('Skip'), findsNothing);
-    expect(find.text('Tap the box'), findsOneWidget);
+    expect(find.text('Tap the cat'), findsOneWidget);
   });
 }

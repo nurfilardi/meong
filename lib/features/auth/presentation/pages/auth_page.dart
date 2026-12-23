@@ -36,16 +36,18 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   @override
   void initState() {
     super.initState();
-    _passwordFocus.addListener(_onPasswordFocus);
+    _passwordFocus.addListener(_onPasswordChanged);
+    _password.addListener(_onPasswordChanged);
   }
 
-  void _onPasswordFocus() {
+  void _onPasswordChanged() {
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _passwordFocus.removeListener(_onPasswordFocus);
+    _passwordFocus.removeListener(_onPasswordChanged);
+    _password.removeListener(_onPasswordChanged);
     _passwordFocus.dispose();
     _username.dispose();
     _password.dispose();
@@ -361,7 +363,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 children: [
                   Center(
                     child: MeongMascot(
-                      covering: _passwordFocus.hasFocus,
+                      covering: _passwordFocus.hasFocus && _password.text.isNotEmpty,
                       height: 170,
                     ),
                   ),

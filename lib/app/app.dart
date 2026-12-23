@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meong/app/di.dart';
 import 'package:meong/app/router.dart';
 import 'package:meong/app/splash_gate.dart';
-import 'package:meong/design_system/components/cat_box.dart';
+import 'package:meong/design_system/components/meong_mascot.dart';
 import 'package:meong/design_system/theme/dark_theme.dart';
 import 'package:meong/design_system/theme/light_theme.dart';
 import 'package:meong/design_system/tokens/colors.dart';
@@ -83,9 +83,7 @@ class _AuthLoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.palette.bg,
-      body: const Center(
-        child: CatBox(opened: true, eyeOffset: Offset.zero),
-      ),
+      body: const Center(child: MeongMascot(height: 180)),
     );
   }
 }

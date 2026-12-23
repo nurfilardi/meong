@@ -75,3 +75,8 @@ dan ikon navigasi.
 Build 18: captcha dipindah ke popup (tombol Saya bukan robot), maskot
 tunggal MeongMascot dengan tangan menutup mata saat password, splash memakai
 CatBoxLoop yang sama; aset Lottie yang tidak terpakai dihapus.
+
+Build 19: maskot tunggal MeongMascot dipakai di splash/auth/onboarding; paw
+menutup mata hanya saat password fokus dan sudah ada huruf; onboarding selalu
+muncul dan alur beri makan membuka sheet pilih file lalu maskot memakan file;
+ikon aplikasi dirender ulang dari SVG agar tajam.

@@ -9,21 +9,13 @@ import 'package:meong/core/database/stored_file.dart';
 import 'package:meong/core/storage/app_preferences.dart';
 import 'package:meong/core/storage/secure_storage.dart';
 import 'package:meong/features/albums/presentation/controllers/albums_controller.dart';
-import 'package:meong/design_system/components/cat_box.dart';
-import 'package:meong/features/onboarding/presentation/widgets/drag_file_card.dart';
+import 'package:meong/features/onboarding/data/onboarding_picker.dart';
+import 'package:meong/design_system/components/meong_mascot.dart';
+import 'package:meong/design_system/components/m_button.dart';
 
 class _FakePrefs extends AppPreferences {
   _FakePrefs() : super(SecureStorage());
 
-  bool seen = false;
-
-  @override
-  Future<bool> onboardingSeen() async => seen;
-
-  @override
-  Future<void> setOnboardingSeen(bool value) async {
-    seen = value;
-  }
 }
 
 class _FakeSfx extends SfxPlayer {
@@ -33,6 +25,11 @@ class _FakeSfx extends SfxPlayer {
   Future<void> play(Sfx sound) async {
     played.add(sound);
   }
+}
+
+class _FakePicker extends OnboardingPicker {
+  @override
+  Future<String?> pickFileName() async => 'foto.jpg';
 }
 
 Future<void> _pumpFirstRun(
@@ -45,6 +42,7 @@ Future<void> _pumpFirstRun(
       overrides: [
         appPreferencesProvider.overrideWithValue(prefs),
         sfxPlayerProvider.overrideWithValue(sfx),
+        onboardingPickerProvider.overrideWithValue(_FakePicker()),
         accountFilesProvider.overrideWith((ref) async => const <StoredFile>[]),
         albumsProvider.overrideWith(
           (ref) => Stream<List<Album>>.value(const <Album>[]),
@@ -63,33 +61,35 @@ void main() {
     await _pumpFirstRun(tester, prefs, sfx);
 
     expect(find.text('Skip'), findsNothing);
-    expect(find.text('Tap the box'), findsOneWidget);
+    expect(find.text('Tap the cat'), findsOneWidget);
     expect(sfx.played, isEmpty);
   });
 
-  testWidgets('alur lengkap: buka kotak, seret file, konfeti', (
+  testWidgets('alur lengkap: klik maskot, beri makan, pilih file, konfeti', (
     tester,
   ) async {
     final prefs = _FakePrefs();
     final sfx = _FakeSfx();
     await _pumpFirstRun(tester, prefs, sfx);
 
-    await tester.tap(find.byType(CatBox));
+    expect(find.text('Tap the cat'), findsOneWidget);
+    await tester.tap(find.byType(MeongMascot));
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
-    expect(find.text('Drag a file into the box'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Feed me'), findsWidgets);
     expect(sfx.played, containsAll(<Sfx>[Sfx.open, Sfx.pop]));
 
-    await tester.tap(find.byType(DragFileCard));
+    await tester.tap(find.widgetWithText(MButton, 'Feed me'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MButton, 'Choose file'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 400));
     expect(sfx.played, contains(Sfx.success));
     expect(find.text('Your link is ready to share'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(prefs.seen, isTrue);
     expect(find.text('No files yet'), findsOneWidget);
   });
 }
