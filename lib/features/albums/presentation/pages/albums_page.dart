@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:meong/app/di.dart';
 import 'package:meong/core/database/album.dart';
 import 'package:meong/core/error/failure.dart';
 import 'package:meong/design_system/components/m_button.dart';
